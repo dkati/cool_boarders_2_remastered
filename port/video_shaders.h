@@ -10,7 +10,9 @@ LINE(cbuffer C : register(b0) {
     float4 texels;   /* size of the shown texture, size of the place on the screen */
     float4 haze;     /* the weather: its colour, how much of the sky it covers */
     float4 fog;      /* from which distance, how fast, at most */
-    float4 light;    /* and what it does to the colours: gpu.c has done it, but for powder and shadows */
+    float4 light;    /* and what it does to the colours: gpu.c has done it, but for powder and shadows; w: the sky is dyed: */
+    float4 top;      /* its colour at the top, w: so much of it everywhere */
+    float4 low;      /* and down at the mountains, w: so much more by how light the picture is */
 };)
 LINE(Texture2D<uint> vram : register(t0);)
 LINE(Texture2D clothes : register(t2);)      /* the player's own, 128 x 256 points as vram has them, but finer */
@@ -159,6 +161,8 @@ LINE(O draw_ps(P p) {
             c = 0.68 * light.rgb;
         }
     }
+    if ((flags & 4096) && light.w > 0)   /* gpu.c, sky_dye */
+        c = min(lerp(top.rgb, low.rgb, flags & 1 ? pow(saturate(p.uv.y / 255), 1.3) : 0) * (top.w + low.w * dot(c, float3(0.299, 0.587, 0.114))), 1);
     if ((flags & 6144) && !(flags & 256)) {   /* the weather's haze; light that is added gets weaker in it */
         float f = flags & 4096 ? haze.w : fog.z * (1 - exp(-max(p.dist - fog.x, 0) * fog.y));
         c = lerp(c, semi && !(flags & 128) && (flags & 24) ? 0 : haze.rgb, f);

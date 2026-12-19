@@ -364,7 +364,7 @@ static void check_shots(HWND all, HWND set)
     }
     for (int random = 0; random < 264; random++) /* none is out of the file */
         CHECK(random % 24 || (shot_make(shot[0], SHOT_LOADING, 0, random) && shot_make(shot[1], SHOT_LOADING, 1, random) == second));
-    group(set, 5); /* Menus and videos, after Volume */
+    group(set, 6); /* Menus and videos, after Volume */
     pump(100);
     uint32_t *before = on_screen(set, &n), *after;
     window_picture(all, "shots0.bmp");
@@ -759,7 +759,7 @@ static void pages(HWND all)
     CHECK(in_file("cb2.ini", "fast_forward=6") == 1 && in_file("cb2.ini", "extra_clothes=true") == 1);
 
     /* the music: the playlist is the last choice in both lists */
-    group(set, 3);
+    group(set, 4);
     pump(100);
     window_picture(all, "unused.bmp");
     HWND menus = GetDlgItem(set, setting_id("menu_music")), races = GetDlgItem(set, setting_id("race_music"));

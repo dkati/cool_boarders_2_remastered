@@ -75,7 +75,7 @@ int opt_sixty = 1;                                          /* between.c: 60 pic
 int opt_high_quality = 1; /* smooth textures and edges, HD pictures, smooth moves and the half turn (settings_quality) */
 int opt_snow_spray;                                         /* 0 = the game's burst, 1 = smaller, 2 = a thin trail */
 int port_snow_spray(void) { return opt_snow_spray; }        /* for src/ovl/shared/SnowSpray_Draw.c */
-int opt_weather[10];                                        /* weather.c: for each course, 0 = at random */
+int opt_weather[10], opt_time[10];                          /* weather.c: for each course, 0 = at random */
 int skip_loading = 1;                                       /* cdrom.c: 1 = do not wait for the drive */
 int opt_music_volume = 15, opt_voice_volume = 15, opt_effect_volume = 15; /* player_name.c: 5 percent each, so 75 % */
 static int skip_intro = 1, skip_uep_systems = 1, skip_sony_presents = 1, unlock_all, unlock_gold, trick_names, extra_clothes = 1;
@@ -101,6 +101,7 @@ const char yes_no[] = "false,true";
 #define WHICH_DISC "cool_boarders_2,killing_session,both"
 const char volume_steps[] = "0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100"; /* percent */
 static const char weathers[] = "random,original,sunny,light_snow,heavy_snow,rain"; /* as in weather.h */
+static const char times[] = "random,original,day,sunset,night";                  /* the same */
 Setting settings[] = {
     {"graphics", &opt_graphics, "modern,ps1", 0, 0},
     {"resolution", &opt_resolution, "auto,1,2,3,4,5,6,7,8,9,10,11,12", 0, 0},
@@ -143,6 +144,16 @@ Setting settings[] = {
     {"weather_winding_river", &opt_weather[7], weathers, 0, 0},
     {"weather_snow_ruins", &opt_weather[8], weathers, 0, 0},
     {"weather_dive_into_the_cave", &opt_weather[9], weathers, 0, 0},
+    {"time_white_resort", &opt_time[0], times, 0, 0},
+    {"time_sunset_downhill", &opt_time[1], times, 0, 0},
+    {"time_bear_in_the_forest", &opt_time[2], times, 0, 0},
+    {"time_railroad_trip", &opt_time[3], times, 0, 0},
+    {"time_take_it_easy", &opt_time[4], times, 0, 0},
+    {"time_pipeline_canyon", &opt_time[5], times, 0, 0},
+    {"time_freezing_point", &opt_time[6], times, 0, 0},
+    {"time_winding_river", &opt_time[7], times, 0, 0},
+    {"time_snow_ruins", &opt_time[8], times, 0, 0},
+    {"time_dive_into_the_cave", &opt_time[9], times, 0, 0},
 #define KEY_SETTING(name, bit, key) {"key_" #name, &opt_keys[CONTROL_##name], key_names, 0, 0},
 #define PAD_SETTING(name, bit, key) {"pad_" #name, &opt_pads[CONTROL_##name], pad_names, 0, 0},
     CONTROL_LIST(KEY_SETTING)

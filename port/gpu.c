@@ -250,6 +250,17 @@ static u16 sky_haze(u16 c) /* on the PS1's picture only the sky has the weather'
     return (u16)(out | (c & 0x8000));
 }
 
+static u16 sky_dye(u16 c, int v) /* another time of day: the sky's own colours (v: how far down in its picture); video_shaders.h has the same */
+{
+    float t = powf((float)v / 255, 1.3f), l = 0.299f * (float)(c & 31) + 0.587f * (float)(c >> 5 & 31) + 0.114f * (float)(c >> 10 & 31);
+    int out = c & 0x8000;
+    for (int i = 0; i < 3; i++) {
+        int k = (int)((look->top[i] + (look->low[i] - look->top[i]) * t) * (look->plain * 31 + look->by_light * l) + 0.5f);
+        out |= (k > 31 ? 31 : k) << i * 5;
+    }
+    return (u16)out;
+}
+
 /* For Rider_DrawArrow.c: the arrow belongs to the panels, the weather leaves its colours alone (polygon) */
 void port_weather_not(u32 *p, const u32 *to)
 {
@@ -335,11 +346,15 @@ static void triangle(const Vtx *a, const Vtx *b, const Vtx *c, int textured, int
                 if (t == 0)
                     continue;
                 col = raw ? t : modulate(t, r, gg, bb);
+                if (hazy == VIDEO_SKY && look->dyed)
+                    col = sky_dye(t, tv);
                 if (hazy == VIDEO_SKY)
                     col = sky_haze(col);
                 plot(x, y, col, semi && (t & 0x8000), semi_mode);
             } else {
                 col = (u16)((r >> 3) | ((gg >> 3) << 5) | ((bb >> 3) << 10));
+                if (hazy == VIDEO_SKY && look->dyed)
+                    col = sky_dye(col, 0);
                 if (hazy == VIDEO_SKY)
                     col = sky_haze(col);
                 plot(x, y, col, semi, semi_mode);
@@ -370,6 +385,13 @@ static void flake(const Flake *f)
     int n = (int)(fabsf(dx) > fabsf(dy) ? fabsf(dx) : fabsf(dy)) + 1, wide = f->half > 1.2f;
     if (f->alpha < 0.25f)
         return;
+    if (f->half > 4) { /* the sun, the moon */
+        for (int y = (int)-f->half; y <= f->half; y++)
+            for (int x = (int)-f->half; x <= f->half; x++)
+                if ((float)(x * x + y * y) <= f->half * f->half * (f->alpha < 0.8f ? 0.2f : 0.6f))
+                    plot((int)x0 + x, (int)y0 + y, rgb24to15(f->colour), f->alpha < 0.8f, 0);
+        return;
+    }
     for (int i = 0; i < n && n < 512; i++)
         for (int k = 0; k <= wide; k++)
             plot((int)(x0 + dx * (float)i / (float)n) + k, (int)(y0 + dy * (float)i / (float)n), rgb24to15(f->colour), f->alpha < 0.8f, 0);
@@ -377,7 +399,7 @@ static void flake(const Flake *f)
 
 static int tinted(int c, int i)
 {
-    c = (int)((float)c * look->tint[i] + 0.5f);
+    c = (int)((float)c * (gpu_race_list ? look->tint : look->rider)[i] + 0.5f);
     return c > 255 ? 255 : c;
 }
 
@@ -438,7 +460,8 @@ static void polygon(const u32 *w)
         for (int i = 0; i < n; i++) {
             if (textured && raw)
                 v[i].r = v[i].g = v[i].b = 128;
-            v[i].r = tinted(v[i].r, 0), v[i].g = tinted(v[i].g, 1), v[i].b = tinted(v[i].b, 2);
+            if (!(sky && look->dyed))
+                v[i].r = tinted(v[i].r, 0), v[i].g = tinted(v[i].g, 1), v[i].b = tinted(v[i].b, 2);
         }
         hazy = sky ? VIDEO_SKY : VIDEO_HAZY;
         raw = 0;

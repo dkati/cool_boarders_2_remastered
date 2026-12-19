@@ -175,6 +175,7 @@ extern s32 Champ_AfterRace();
 extern s32 port_state_loading(void); /* port/state.c */
 extern s32 port_state_point(StateVar *v, s32 count, s32 paused);
 extern void *port_weather_state(void); /* port/weather.c */
+extern void *port_hour_state(void);
 extern void port_pause_lines(u8 **from, u8 **to);
 extern s32 port_pause_choice(s32 line);
 extern s32 g_BoardSurface;
@@ -424,7 +425,7 @@ s32 Race_Loop(s32 mode, s32 time) {
                 {"Rider", &rider, 4, STATE_SIZE}, {"Camera", &camera, 4, STATE_SIZE}, {"ShRace", &setup, 4, STATE_SIZE},
                 STATE_VAR(late), STATE_VAR(state), STATE_VAR(resume), STATE_VAR(playing), STATE_VAR(who),
                 STATE_VAR(last_left), STATE_VAR(slow), STATE_VAR(fade), STATE_VAR(fade_at), STATE_VAR(wind),
-                {"weather", port_weather_state(), 4, STATE_VALUE},
+                {"weather", port_weather_state(), 4, STATE_VALUE}, {"hour", port_hour_state(), 4, STATE_VALUE},
 #ifdef COUNTDOWN
                 STATE_VAR(music),
 #endif

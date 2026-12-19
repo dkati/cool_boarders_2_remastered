@@ -19,12 +19,13 @@
 
 extern int opt_graphics, opt_playlist, opt_playlist_menus, opt_menu_music, opt_race_music, opt_ks_loading, opt_title; /* port/settings.c */
 
-enum { NAV = 10, FIRST = 100, DISC_PICK = 400, STANDARD, DISC_CHECK, NAME_BOX, CARD_BOX, MOST = 50 };
-enum { PICTURE, GAME, WEATHER, SOUND, VOLUME, LOOKS, START, DISCS, OTHER, GROUPS };
+enum { NAV = 10, FIRST = 100, DISC_PICK = 400, STANDARD, DISC_CHECK, NAME_BOX, CARD_BOX, MOST = 80 };
+enum { PICTURE, GAME, WEATHER, TIME, SOUND, VOLUME, LOOKS, START, DISCS, OTHER, GROUPS };
 static const struct { const wchar_t *name, *about; } groups[GROUPS] = {
     {L"Graphics", L"How the game looks on your screen. The keys change it while you play"},
     {L"Gameplay", L"Riders, clothes and how the game plays"},
     {L"Weather", L"For looks and sounds only: speed and records stay the same. Random changes it every race"},
+    {L"Time of day", L"Day, sunset or night, for looks only. Random changes it every race"},
     {L"Music and voices", L"Choose \"My playlist\" to hear your own songs"},
     {L"Volume", L"How loud the game is. On the PS1 this was in the options"},
     {L"Menus and videos", L"Pictures and videos of the other versions"},
@@ -69,10 +70,21 @@ static const struct { const char *name; int group; const wchar_t *text, *choices
     {"weather_railroad_trip", WEATHER, L"Railroad Trip", WEATHERS, L""},
     {"weather_take_it_easy", WEATHER, L"Take It Easy", WEATHERS, L""},
     {"weather_pipeline_canyon", WEATHER, L"Pipeline Canyon", WEATHERS, L""},
-    {"weather_freezing_point", WEATHER, L"Freezing Point", WEATHERS, L"This course is at night"},
+    {"weather_freezing_point", WEATHER, L"Freezing Point", WEATHERS, L""},
     {"weather_winding_river", WEATHER, L"Winding River", WEATHERS, L""},
     {"weather_snow_ruins", WEATHER, L"Snow Ruins", WEATHERS, L""},
     {"weather_dive_into_the_cave", WEATHER, L"Dive into the Cave", WEATHERS, L"Inside the cave it stays dry"},
+#define TIMES L"Random|Original|Day|Sunset|Night"
+    {"time_white_resort", TIME, L"White Resort", TIMES, L""},
+    {"time_sunset_downhill", TIME, L"Sunset Downhill", TIMES, L"At sunset on the PS1"},
+    {"time_bear_in_the_forest", TIME, L"Bear in the Forest", TIMES, L""},
+    {"time_railroad_trip", TIME, L"Railroad Trip", TIMES, L""},
+    {"time_take_it_easy", TIME, L"Take It Easy", TIMES, L""},
+    {"time_pipeline_canyon", TIME, L"Pipeline Canyon", TIMES, L""},
+    {"time_freezing_point", TIME, L"Freezing Point", TIMES, L"At night on the PS1"},
+    {"time_winding_river", TIME, L"Winding River", TIMES, L""},
+    {"time_snow_ruins", TIME, L"Snow Ruins", TIMES, L""},
+    {"time_dive_into_the_cave", TIME, L"Dive into the Cave", TIMES, L""},
     {"menu_music", SOUND, L"Music in the menus", NULL, L"What plays in the main menu and the race menu"},
     {"race_music", SOUND, L"Music in races", NULL, L"What plays while you ride"},
     {"killing_session_voices", SOUND, L"Announcer calls more tricks", NULL,

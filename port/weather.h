@@ -1,14 +1,20 @@
-/* The weather of a race (weather.c) */
+/* The weather and the time of day of a race (weather.c) */
 #ifndef WEATHER_H
 #define WEATHER_H
 enum { COURSES_WITH_WEATHER = 10 };
 extern int opt_weather[COURSES_WITH_WEATHER]; /* settings.c, by course: these */
 enum { WEATHER_RANDOM, WEATHER_ORIGINAL, WEATHER_SUNNY, WEATHER_LIGHT_SNOW, WEATHER_HEAVY_SNOW, WEATHER_RAIN };
+extern int opt_time[COURSES_WITH_WEATHER]; /* the same */
+enum { TIME_RANDOM, TIME_ORIGINAL, TIME_DAY, TIME_SUNSET, TIME_NIGHT };
 
 typedef struct {
     float tint[3];                  /* times this is the colour of all that is from the 3D maths */
+    float rider[3];                 /* the same for the riders and the spray: those are not darker on a course at night */
     float haze[3];                  /* what is far away goes over into this colour: */
     float start, thick, most, sky;  /* from this distance on, how fast, how much at most; and the sky, 0-1 */
+    float top[3], low[3];           /* another time of day: the sky's colours at its top and down at the mountains, */
+    float plain, by_light;          /* so much of them everywhere, and so much more by how light its picture is */
+    float dyed;                     /* 1 = do that */
 } WeatherLook;
 const WeatherLook *weather_look(void); /* for the frame that is drawn now; NULL = as the game has it */
 

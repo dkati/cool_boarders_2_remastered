@@ -81,7 +81,7 @@ The main files of `port/`:
 | `platform.c` | Window, keyboard, frame timing, test options |
 | `gpu.c` | The PS1's GPU in software (always runs) |
 | `video.c`, `video_shaders.h` | The same primitives drawn by Direct3D 11 in high resolution |
-| `weather.c` | The weather of a race: what falls, its light and haze (which `gpu.c` and `video_shaders.h` put in), the sound of the rain |
+| `weather.c` | The weather and the time of day of a race: what falls, its light and haze (which `gpu.c` and `video_shaders.h` put in), the sound of the rain |
 | `hd_pictures.c` | HD versions of the game's pictures from the folder `textures` |
 | `sound.c`, `music.c` | Voices, CD music and movie sound; the player's playlist |
 | `discs.c`, `disc.c`, `cdrom.c` | Finding the discs and reading them |

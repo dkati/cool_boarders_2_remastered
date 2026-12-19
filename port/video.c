@@ -122,8 +122,8 @@ static ID3D11RasterizerState *raster;
 static ID3D11SamplerState *sampler, *sharp_sampler;
 enum { PLAIN_W = 640, PLAIN_H = 480 };
 
-typedef struct { float size[4], from[4], look[4], texels[4], haze[4], fog[4], light[4]; } Consts;
-static WeatherLook haze = {.tint = {1, 1, 1}};
+typedef struct { float size[4], from[4], look[4], texels[4], haze[4], fog[4], light[4], top[4], low[4]; } Consts;
+static WeatherLook haze = {.tint = {1, 1, 1}, .rider = {1, 1, 1}};
 
 static HANDLE job_there, job_done;
 static void (*job)(void);
@@ -342,7 +342,8 @@ static void draw_job(void)
     /* at the PS1's size pixels are drawn where the PS1 does: by their corner, not by their middle */
     Consts c = {.size = {LEFT, WIDE, HIGH, scale == 1 ? 0.5f : 0}, .look = {(float)opt_smooth},
                 .haze = {haze.haze[0], haze.haze[1], haze.haze[2], haze.sky}, .fog = {haze.start, haze.thick, haze.most},
-                .light = {haze.tint[0], haze.tint[1], haze.tint[2]}};
+                .light = {haze.rider[0], haze.rider[1], haze.rider[2], haze.dyed},
+                .top = {haze.top[0], haze.top[1], haze.top[2], haze.plain}, .low = {haze.low[0], haze.low[1], haze.low[2], haze.by_light}};
     set_consts(&c);
     UINT stride = sizeof vtx[0], zero = 0;
     D3D11_VIEWPORT vp = {0, 0, (float)(WIDE * scale), (float)(HIGH * scale), 0, 1};
@@ -645,7 +646,7 @@ void video_wide(int y) /* the frame that is drawn from now on, into the picture 
 
 void video_weather(const WeatherLook *l)
 {
-    static const WeatherLook none = {.tint = {1, 1, 1}};
+    static const WeatherLook none = {.tint = {1, 1, 1}, .rider = {1, 1, 1}};
     l = l ? l : &none;
     if (!memcmp(&haze, l, sizeof haze))
         return;

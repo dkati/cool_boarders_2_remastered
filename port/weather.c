@@ -1,5 +1,6 @@
-/* Weather for the ten courses: sunny, light snow, heavy snow or rain, chosen for each course in cb2.ini (the workshop
- * has a page for it) or at random for each race. It is only seen and heard: speed, grip and records stay the same.
+/* Weather for the ten courses: sunny, light snow, heavy snow or rain, and the time of day: day, sunset or night. Both are
+ * chosen for each course in cb2.ini (the workshop has a page for each) or at random for each race. They are only seen and
+ * heard: speed, grip and records stay the same.
  *
  * What falls is made here, around the camera, and goes into the race's drawing table (port_weather_view). The light and
  * the haze are in gpu.c (the colours) and video_shaders.h (by distance; only with graphics=modern), as weather_look()
@@ -18,6 +19,13 @@ enum { MOVES, STILL, BETWEEN }; /* a moment of the race; paused; the picture bet
 
 static s32 weather; /* of the race that runs: 0 = none, else WEATHER_... but not RANDOM */
 static s32 where;   /* its course */
+static s32 hour;    /* 0 = as the course has it, else TIME_DAY... */
+
+enum { SUNSET_DOWNHILL = 1 };
+static s32 own_hour(void) { return where == FREEZING_POINT ? TIME_NIGHT : where == SUNSET_DOWNHILL ? TIME_SUNSET : TIME_DAY; }
+static float facing; /* where the sun or the moon is: near the way the course begins */
+static s32 faced;    /* that is known */
+static s32 hour_now(void) { return hour ? hour : own_hour(); }
 
 static u32 seed = 1;
 static u32 any(void) /* 0-32767 */
@@ -70,8 +78,8 @@ static void make_flakes(void)
 /* A race on this course begins; -1: what comes now has no weather */
 void port_weather_start(s32 course)
 {
-    static int last;
-    weather = 0;
+    static int last, last_hour;
+    weather = hour = faced = 0;
     if (course < 0 || course >= COURSES_WITH_WEATHER)
         return;
     where = course;
@@ -84,14 +92,78 @@ void port_weather_start(s32 course)
             weather = WEATHER_SUNNY + (s32)(any() >> 4) % 4;
         while (weather == last);
     last = weather;
+    hour = opt_time[course];
+    if (hour == TIME_RANDOM)
+        do
+            hour = TIME_DAY + (s32)(any() >> 4) % 3;
+        while (hour == last_hour);
+    last_hour = hour;
+    if (hour == TIME_ORIGINAL || hour == own_hour())
+        hour = 0;
 }
 
-void *port_weather_state(void) { return &weather; } /* Race_Loop.c: a saved state has it too */
+void *port_weather_state(void) { return &weather; } /* Race_Loop.c: a saved state has them too */
+void *port_hour_state(void) { return &hour; }
 
 static float wrap(float v, float box)
 {
     v = fmodf(v, box);
     return (v < 0 ? v + box : v) - box / 2;
+}
+
+/* ---- the sun, the moon and the stars ----------------------------------------- */
+static Flake *round_light(Flake *p, u32 *org, s32 place, float x, float y, float half, u32 colour, float alpha)
+{
+    u32 xy = (u32)(u16)(s16)lrintf(x) | (u32)(u16)(s16)lrintf(y) << 16;
+    *p = (Flake){(org[place] & 0xFFFFFF) | 5u << 24, colour | (u32)FLAKE_CODE << 24, {xy, xy, xy, xy}, FLAKE_MARK, x, y, x, y, half, alpha};
+    org[place] = (u32)(uptr)p & 0xFFFFFF;
+    return p + 1;
+}
+
+/* Where a place in the sky is on the screen: across and up, in radians. 0 = not on it */
+static int in_the_sky(const float *turn, float h, float across, float up, float *x, float *y)
+{
+    float d[3] = {sinf(across) * cosf(up), -sinf(up), cosf(across) * cosf(up)}, v[3];
+    for (int k = 0; k < 3; k++)
+        v[k] = turn[k * 3] * d[0] + turn[k * 3 + 1] * d[1] + turn[k * 3 + 2] * d[2];
+    if (v[2] < 0.05f)
+        return 0;
+    *x = v[0] * h / v[2];
+    *y = v[1] * h / v[2];
+    return fabsf(*x) < 300 && fabsf(*y) < 200;
+}
+
+static Flake *lights_of_the_sky(Flake *p, u32 *org, s32 length, const float *turn, float h, float step)
+{
+    s32 now = hour_now(), place = (1 << length) - 1 - 1; /* right before the sky itself */
+    float clear = weather == WEATHER_HEAVY_SNOW ? 0 : weather == WEATHER_RAIN ? 0.1f : weather == WEATHER_LIGHT_SNOW ? 0.6f : 1, x, y;
+    if (!faced) {
+        faced = 1;
+        facing = atan2f(turn[6], turn[8]) + (where & 1 ? 0.3f : -0.3f);
+    }
+    if (now == TIME_NIGHT) { /* (what is put in last is drawn first) */
+        if (clear > 0.2f && in_the_sky(turn, h, facing, 0.40f, &x, &y)) {
+            p = round_light(p, org, place, x + 4, y - 3, 11, 0xE0D8C8, 0.25f * clear); /* a grey patch on it */
+            p = round_light(p, org, place, x, y, 19, 0xF4FAFF, clear);
+            p = round_light(p, org, place, x, y, 70, 0xC89070, 0.35f * clear); /* (blue, green, red) */
+        }
+        u32 s = 7;
+        for (int i = 0; i < 420 && clear > 0.2f; i++) {
+            float r[4];
+            for (int k = 0; k < 4; k++) {
+                s = s * 1103515245u + 12345u;
+                r[k] = (float)(s >> 16 & 0x7FFF) / 32767;
+            }
+            if (!in_the_sky(turn, h, r[0] * 6.2832f, 0.28f + r[1] * r[1] * 1.2f, &x, &y))
+                continue;
+            float size = 0.35f + r[2] * r[2] * r[2] * 0.75f, blink = 0.8f + 0.2f * sinf(step * 0.13f + (float)i);
+            p = round_light(p, org, place, x, y, size, i % 5 ? 0xFFF4E8 : 0xC8E0FF, (0.45f + 0.55f * r[3]) * blink * clear);
+        }
+    } else if (now == TIME_SUNSET && hour && clear > 0.2f && in_the_sky(turn, h, facing, 0.30f, &x, &y)) {
+        p = round_light(p, org, place, x, y, 22, 0xC8F0FF, clear);
+        p = round_light(p, org, place, x, y, 100, 0x60A8FF, 0.6f * clear);
+    }
+    return p;
 }
 
 /* One view of the race: what falls into its drawing table. m: the view's turn; h: the distance to the screen;
@@ -100,7 +172,7 @@ static float wrap(float v, float box)
  * Returns 0 if the weather is the course's own, which the game draws */
 s32 port_weather_view(u32 *org, s32 length, const s16 *m, s32 h, s32 dx, s32 dy, s32 dz, s32 who, s32 how, s32 outside, u8 **next, s32 room)
 {
-    if (weather <= WEATHER_ORIGINAL || weather > WEATHER_RAIN)
+    if (weather <= WEATHER_RANDOM || weather > WEATHER_RAIN)
         return 0;
     const Falls *f = &falls[weather];
     who = who == 1;
@@ -116,14 +188,17 @@ s32 port_weather_view(u32 *org, s32 length, const s16 *m, s32 h, s32 dx, s32 dy,
         for (int k = 0; k < 3; k++) /* (the boxes' sizes both fit into this: no flake jumps) */
             views[who].at[k] = fmodf(views[who].at[k] + views[who].go[k], 40000);
     }
-    if (!f->count || views[who].outside <= 0)
-        return 1;
+    if (views[who].outside <= 0)
+        return weather != WEATHER_ORIGINAL;
     const float *go = views[who].go;
     float back = how == BETWEEN ? 0.5f : 0, step = views[who].step - back, turn[9];
     for (int k = 0; k < 9; k++)
         turn[k] = (float)m[k] / 4096;
     Flake *p = (Flake *)(void *)*next;
     room -= 0x4000; /* for the riders and the panels that come after */
+    if (outside && room >= 0x8000)
+        p = lights_of_the_sky(p, org, length, turn, (float)h, step);
+    room -= (s32)((u8 *)p - *next);
     for (int i = 0; i < f->count && room >= (s32)sizeof *p; i++) {
         float box = flakes[i].box, sway = f->sway * 4 * sinf(step * 0.09f + flakes[i].wave), v[2][3], s[2][2];
         float at[3] = {wrap(flakes[i].x + views[who].at[0] - back * go[0] + sway, box),
@@ -164,30 +239,55 @@ s32 port_weather_view(u32 *org, s32 length, const s16 *m, s32 h, s32 dx, s32 dy,
         room -= (s32)sizeof *p;
     }
     *next = (u8 *)p;
-    return 1;
+    return weather != WEATHER_ORIGINAL;
 }
 
 /* ---- the light and the haze ------------------------------------------------- */
 const WeatherLook *weather_look(void)
 {
     static const WeatherLook looks[] = {
-        [WEATHER_SUNNY] = {{1.08f, 1.07f, 1.03f}, {1, 1, 1}, 0, 0, 0, 0},
-        [WEATHER_LIGHT_SNOW] = {{0.93f, 0.95f, 1}, {0.80f, 0.85f, 0.92f}, 3000, 1.0f / 22000, 0.6f, 0.3f},
-        [WEATHER_HEAVY_SNOW] = {{0.80f, 0.83f, 0.90f}, {0.72f, 0.76f, 0.82f}, 1200, 1.0f / 7000, 0.97f, 0.9f},
-        [WEATHER_RAIN] = {{0.58f, 0.63f, 0.72f}, {0.36f, 0.40f, 0.46f}, 2000, 1.0f / 13000, 0.9f, 0.8f},
+        [WEATHER_ORIGINAL] = {.tint = {1, 1, 1}},
+        [WEATHER_SUNNY] = {.tint = {1.08f, 1.07f, 1.03f}, .haze = {1, 1, 1}},
+        [WEATHER_LIGHT_SNOW] = {.tint = {0.93f, 0.95f, 1}, .haze = {0.80f, 0.85f, 0.92f}, .start = 3000, .thick = 1.0f / 22000, .most = 0.6f, .sky = 0.3f},
+        [WEATHER_HEAVY_SNOW] = {.tint = {0.80f, 0.83f, 0.90f}, .haze = {0.72f, 0.76f, 0.82f}, .start = 1200, .thick = 1.0f / 7000, .most = 0.97f, .sky = 0.9f},
+        [WEATHER_RAIN] = {.tint = {0.58f, 0.63f, 0.72f}, .haze = {0.36f, 0.40f, 0.46f}, .start = 2000, .thick = 1.0f / 13000, .most = 0.9f, .sky = 0.8f},
+    };
+    /* Another time of day than the course's own: its light, what it makes of the haze, and the sky */
+    static const struct { float tint[3], haze[3], top[3], low[3], plain, by_light; } hours[] = {
+        [TIME_DAY] = {{1, 1, 1}, {1, 1, 1}, {0.16f, 0.36f, 0.74f}, {0.78f, 0.88f, 1}, 0.45f, 0.75f},
+        [TIME_SUNSET] = {{1.02f, 0.83f, 0.77f}, {1, 0.74f, 0.64f}, {0.36f, 0.27f, 0.52f}, {1, 0.56f, 0.30f}, 0.45f, 0.95f},
+        [TIME_NIGHT] = {{0.31f, 0.38f, 0.58f}, {0.22f, 0.27f, 0.42f}, {0.03f, 0.05f, 0.13f}, {0.10f, 0.15f, 0.32f}, 0.45f, 0.95f},
     };
     static WeatherLook now;
-    if (weather <= WEATHER_ORIGINAL || weather > WEATHER_RAIN)
+    s32 own = own_hour(), is = hour_now();
+    if (weather <= WEATHER_RANDOM || weather > WEATHER_RAIN || (weather == WEATHER_ORIGINAL && !hour))
         return NULL;
     float k = views[0].outside > views[1].outside ? views[0].outside : views[1].outside;
     k = k < 0 ? 1 : k;
     now = looks[weather];
+    if (hour && !now.most) /* a little of it, so that what is far away has the colour of the sky */
+        now.start = 4000, now.thick = 1.0f / 25000, now.most = 0.45f;
     for (int i = 0; i < 3; i++) {
-        if (where == FREEZING_POINT) { /* at night */
+        float light = 1, rider = 1;
+        if (is == TIME_NIGHT) /* it is dark already */
             now.tint[i] = weather == WEATHER_SUNNY ? 1 : 1 + (now.tint[i] - 1) * 0.5f;
+        if (hour) {
+            static const float by_day[][3] = {[TIME_DAY] = {1, 1, 1}, [TIME_SUNSET] = {0.97f, 0.92f, 0.96f}, [TIME_NIGHT] = {0.62f, 0.62f, 0.68f}};
+            light = hours[is].tint[i] / by_day[own][i]; /* how light the course's own pictures are made */
+            rider = hours[is].tint[i] / by_day[own == TIME_NIGHT ? TIME_DAY : own][i];
+            now.top[i] = hours[is].top[i];
+            now.low[i] = hours[is].low[i];
+            now.haze[i] = weather > WEATHER_SUNNY ? now.haze[i] * hours[is].haze[i] : now.low[i];
+        } else if (is == TIME_NIGHT) {
             now.haze[i] *= 0.3f;
         }
-        now.tint[i] = 1 + (now.tint[i] - 1) * k;
+        now.rider[i] = (1 + (now.tint[i] - 1) * k) * (1 + (rider - 1) * (0.4f + 0.6f * k));
+        now.tint[i] = (1 + (now.tint[i] - 1) * k) * (1 + (light - 1) * (0.4f + 0.6f * k)); /* inside less of it */
+    }
+    if (hour) {
+        now.plain = own == TIME_NIGHT ? 1 : hours[is].plain; /* that sky is black */
+        now.by_light = own == TIME_NIGHT ? 0 : hours[is].by_light;
+        now.dyed = 1;
     }
     now.most *= k;
     return &now;
