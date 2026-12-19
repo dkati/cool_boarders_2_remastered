@@ -2,6 +2,17 @@
 
 What is new in the game and the workshop, newest first. 🟡 = made and tested by scripts, but not yet played by a person.
 
+## Challenges and ten new boards 🟡
+
+Three goals on each of the ten courses, in free style alone: one easy, one medium, one hard.
+
+- **What they ask for:** a time, trick points, a total, one good trick, a spin, a flip, grabs, or no fall.
+- **In the run:** they show at the start, and turn green at the finish when you have done them. They need not be done in the same run.
+- **The list:** **OPTIONS**, **CHALLENGES** in the main menu, with what is done so far. Also in the workshop's **Guide**.
+- **The prize:** all three of a course win its own board, such as firs and bear's paws for Bear in the Forest or rails for Railroad Trip. You find it under CUSTOM.
+- Clearing the memory card starts them over.
+- **Switch:** workshop, **Settings**, **Gameplay**, **Unlock the courses' boards**. In `cb2.ini`: `unlock_course_boards`.
+
 ## Four cups and their prizes 🟡
 
 A new competition: **COMPETITION**, **CUPS**.

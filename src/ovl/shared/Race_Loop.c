@@ -337,6 +337,9 @@ s32 Race_Loop(s32 mode, s32 time) {
     late[0] = late[1] = 150;
     fade_at = time - 51;
     g_RaceStage = mode;
+#if defined(OVL_FREE) && defined(PORT)
+    _challenges_begin();
+#endif
     Sound_PlayEffectOn(0x5CE, 0x100000, 0x21, 0);
     BoardSound_Start(4, 0);
     g_TimeLimit = r->record.splits[0] + *(s32 *)g_SectionTimes;
@@ -882,6 +885,9 @@ s32 Race_Loop(s32 mode, s32 time) {
     switch (g_RaceEnd) {
     case 5: /* finished */
         r->record.finish = r->time;
+#if defined(OVL_FREE) && defined(PORT)
+        _challenges_finish(r);
+#endif
 #if defined(OVL_FREE)
         {
             s32 place = 1;

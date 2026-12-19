@@ -6,6 +6,7 @@
 #include "runtime.h"
 #include "cups.h"
 #include "tracks.h"
+#include "prize_boards.h"
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -115,6 +116,29 @@ s32 port_cup_prizes(void)   /* are the ice clothes, the neon board and the colou
 {
     look();
     return opt_unlock_cups || now.cups == (1 << CUPS) - 1;
+}
+
+/* ---- the challenges (challenges.c) -------------------------------------------------------------- */
+s32 port_challenges_done(s32 course)
+{
+    look();
+    return course >= 0 && course < COURSES ? now.challenges[course] & 7 : 0;
+}
+
+s32 port_challenges_win(s32 course, s32 done)
+{
+    s32 more = done & ~port_challenges_done(course);
+    if (more) {
+        now.challenges[course] |= (u8)more;
+        keep();
+    }
+    return more;
+}
+
+extern int opt_unlock_challenges; /* settings.c */
+s32 port_prize_board(s32 n)       /* is board n of prize_boards.c won */
+{
+    return n < NEON_BOARDS ? port_cup_prizes() : opt_unlock_challenges || port_challenges_done(n - NEON_BOARDS) == 7;
 }
 
 /* ---- the colours of the spray and the tracks --------------------------------------------------- */

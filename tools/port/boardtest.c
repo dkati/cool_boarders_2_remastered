@@ -158,8 +158,9 @@ static void pump(int ms)
 }
 
 static int prizes; /* in place of cups.c: all four cups are won */
-int port_cup_prizes(void);
+int port_cup_prizes(void), port_prize_board(int n);
 int port_cup_prizes(void) { return prizes; }
+int port_prize_board(int n) { return prizes && n < NEON_BOARDS; }
 int cd_read_file(const char *name, uint8_t *out, unsigned max); /* in place of cdrom.c */
 int cd_read_file(const char *name, uint8_t *out, unsigned max)
 {
@@ -1050,8 +1051,8 @@ int main(void)
     HWND guide = FindWindowExW(all, NULL, L"cb2_guide", NULL);
     workshop_page(GUIDE);
     check_rider(GetDlgItem(guide, 11));
-    CHECK(IsWindowVisible(guide) && SendMessageW(GetDlgItem(guide, 10), LB_GETCOUNT, 0, 0) == 6);
-    for (int i = 0; i < 6; i++) {
+    CHECK(IsWindowVisible(guide) && SendMessageW(GetDlgItem(guide, 10), LB_GETCOUNT, 0, 0) == 7);
+    for (int i = 0; i < 7; i++) {
         char name[40];
         SendMessageW(GetDlgItem(guide, 10), LB_SETCURSEL, (WPARAM)i, 0);
         SendMessageW(guide, WM_COMMAND, MAKEWPARAM(10, LBN_SELCHANGE), (LPARAM)GetDlgItem(guide, 10));

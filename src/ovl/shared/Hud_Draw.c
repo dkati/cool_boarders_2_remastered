@@ -226,6 +226,9 @@ void Hud_Draw(DrawTable *ot, void *p, s32 paused, s32 mode) {
     if (mode == 3) {
         return;
     }
+#if defined(PORT) && defined(OVL_FREE)
+    _challenges_draw(ot, r, paused != mode);
+#endif
 #ifndef FEW_PANELS
     n = r->halfTurns * 180;
     if (n != 0) {

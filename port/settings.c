@@ -76,6 +76,7 @@ int opt_high_quality = 1; /* smooth textures and edges, HD pictures, smooth move
 int opt_snow_spray;                                         /* 0 = the game's burst, 1 = smaller, 2 = a thin trail */
 int opt_tracks = 1;                                         /* tracks.c: the boards' lines stay in the snow */
 int opt_unlock_cups;                                        /* cups.c: the prizes of the four cups */
+int opt_unlock_challenges;                                  /* cups.c: the boards of the ten courses */
 int port_snow_spray(void) { return opt_snow_spray; }        /* for src/ovl/shared/SnowSpray_Draw.c */
 int opt_weather[10], opt_time[10];                          /* weather.c: for each course, 0 = at random */
 int skip_loading = 1;                                       /* cdrom.c: 1 = do not wait for the drive */
@@ -124,6 +125,7 @@ Setting settings[] = {
     {"unlock_riders_and_boards", &unlock_all, yes_no, 0, 0},
     {"unlock_gold_clothes", &unlock_gold, yes_no, 0, 0},
     {"unlock_cup_prizes", &opt_unlock_cups, yes_no, 0, 0},
+    {"unlock_course_boards", &opt_unlock_challenges, yes_no, 0, 0},
     {"units", &opt_metres, "miles,metres", 0, 0},
     {"menu_music", &opt_menu_music, "cool_boarders_2,europe,both", 0, 0},
     {"race_music", &opt_race_music, "cool_boarders_2,new,all,europe", 0, 0},

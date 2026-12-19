@@ -10,6 +10,9 @@
 #include "editor.h"
 #include "look.h"
 #include "../port/controls.h"
+#include "../port/challenges.h"
+
+#define CHALLENGE(course, t0, k0, n0, t1, k1, n1, t2, k2, n2) {L"" course, L"" t0 L"  \x2022  " t1 L"  \x2022  " t2, NULL, {0}},
 
 enum { NAV = 10, RIDER = 11 };
 enum { RIDER_W = 192, RIDER_H = 250 };
@@ -100,6 +103,7 @@ static const Part parts[] = {
         {L"Alley_Oop", L"A spin of 360 degrees or more to the uphill side: left on one wall, right on the other. 30 points extra", NULL, {TRICK_PIPE, 0, 0, -2, 0}},
         {L"Freshfish", L"A Stalefish that is done backside", L"Down R2", {TRICK_PIPE_LEFT, STALEFISH, 0, 0, 0}},
         {L"Change your grabs", L"The same grab as in the jump before gives only 80 percent of the points", NULL, {TRICK_PIPE, INDY, METHOD, 0, 0}}}},
+    {L"Challenges", L"Three on each course, in free style. All three win the course's own board, under CUSTOM", {ALL_CHALLENGES(CHALLENGE)}},
     {L"Unlockables", L"Anything at once: switch it on in Settings, under Gameplay", {
         {L"More courses", L"You start with three. Get through stage 3 of the competition for six, stage 6 for nine, and finish in the top three for all ten", NULL, {0}},
         {L"Mirror mode", L"Finish the competition in the top three. Then hold R1 as you choose the competition or free style", L"R1 + X", {0}},
@@ -114,7 +118,8 @@ static const Part parts[] = {
         {L"Where records count", L"In free style, alone, not in mirror mode. A special board comes after TYPE 3 of its style", NULL, {0}},
         {L"Gold clothes", L"Win the trick contest in mirror mode. They are for every rider", NULL, {0}},
         {L"Ice clothes, neon boards, coloured snow spray and tracks",
-         L"Win all four cups: COMPETITION, CUPS. Choose the colours in OPTIONS, EFFECTS", NULL, {0}}}},
+         L"Win all four cups: COMPETITION, CUPS. Choose the colours in OPTIONS, EFFECTS", NULL, {0}},
+        {L"Ten boards, one for each course", L"Do the three challenges of a course", NULL, {0}}}},
 };
 enum { PARTS = sizeof parts / sizeof parts[0], MOST = sizeof parts[0].line / sizeof parts[0].line[0] };
 

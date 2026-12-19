@@ -64,6 +64,8 @@ static const struct { const char *name; int group; const wchar_t *text, *choices
      L"Gold clothes for every rider, without winning the trick contest in mirror mode first"},
     {"unlock_cup_prizes", GAME, L"Unlock the cups' prizes", NULL,
      L"Ice clothes, the neon board and colours for the snow spray and the tracks, without winning the four cups first"},
+    {"unlock_course_boards", GAME, L"Unlock the courses' boards", NULL,
+     L"The ten boards of the challenges, without doing them first. They are under CUSTOM"},
     {"extra_clothes", GAME, L"More clothes for Cindy and Irin", NULL,
      L"Three more suits for each of them, which needed a cheat code on the PS1"},
 #define WEATHERS L"Random|Original|Sunny|Light snow|Heavy snow|Rain"

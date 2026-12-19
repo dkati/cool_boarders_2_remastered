@@ -35,6 +35,10 @@ INCLUDE_ASM(OVL_ASM_DIR, ovl_free_entry);
 
 #include "ovl/shared/Screen_SetLayout.c"
 
+#ifdef PORT
+extern s32 g_GoalTimes[];
+#include "ovl/shared/challenges.h"
+#endif
 #include "ovl/shared/Race_Loop.c"
 
 #include "ovl/shared/Race_DrawFrame.c"

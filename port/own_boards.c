@@ -88,7 +88,7 @@ s32 port_own_boards_find(void)
         FindClose(h);
     }
     for (int i = 0; i < PRIZE_BOARDS && count < MAX_BOARDS; i++)
-        if (port_cup_prizes()) {
+        if (port_prize_board(i)) {
             swprintf(boards[count].name, MAX_PATH, L"%lc%lc", (wint_t)PRIZE, (wint_t)('A' + i));
             if (load(count, &b))
                 boards[count++].style = b.style;

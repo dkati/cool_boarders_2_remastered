@@ -1375,6 +1375,7 @@ INCLUDE_ASM(OVL_ASM_DIR, MainMenu_LoadTimAt);
 #ifdef PORT
 void port_card_clear(void); /* port/memcard.c */
 
+#define OPT_CHALLENGES 8 /* those of the courses */
 #define OPT_EFFECTS 7 /* the colours won with the cups */
 #define OPT_CLEAR 4 /* the PC's second option, in the place of saving without asking */
 
@@ -1524,6 +1525,9 @@ s16 Options_Run(DrawTable *ot) {
             RecordsMenu_Run(ot);
             break;
 #ifdef PORT
+        case OPT_CHALLENGES:
+            _challenges_run(ot);
+            break;
         case OPT_EFFECTS:
             _effects_run(ot);
             break;
@@ -1569,8 +1573,9 @@ void *Options_Draw(DrawTable *ot, void *p, s16 sel) {
 #endif
     p = Options_DrawRecords(ot, p, sel);
 #ifdef PORT
-    p = _option_words(ot, p, "EFFECTS", 0x26, 0x92, sel == OPT_EFFECTS);
-    p = _option_words(ot, p, "CLEAR MEMORY CARD", 0x26, 0xB2, sel == OPT_CLEAR);
+    p = _option_words(ot, p, "CHALLENGES", 0x26, 0x8C, sel == OPT_CHALLENGES);
+    p = _option_words(ot, p, "EFFECTS", 0x26, 0xA4, sel == OPT_EFFECTS);
+    p = _option_words(ot, p, "CLEAR MEMORY CARD", 0x26, 0xBC, sel == OPT_CLEAR);
 #else
     p = Menu_DrawTopPicture(ot, p, sel);
 #endif
@@ -1665,7 +1670,7 @@ s16 Options_Input(s16 sel) {
         return sel | 0x4000;
     }
     if (press & 0x5000) {
-        static const u8 order[] = {2, OPT_EFFECTS, OPT_CLEAR};
+        static const u8 order[] = {2, OPT_CHALLENGES, OPT_EFFECTS, OPT_CLEAR};
         s32 all = sizeof(order), at = 0;
 
         while (at < all - 1 && order[at] != sel) {

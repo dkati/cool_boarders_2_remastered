@@ -1,5 +1,8 @@
-/* PC: the screen of the four cups (COMPETITION, CUPS) and that of the colours they give (OPTIONS, EFFECTS). Included in
-   mode_sel.c. The rules and the prizes are in port/cups.c. */
+/* PC: the screen of the four cups (COMPETITION, CUPS), that of the colours they give (OPTIONS, EFFECTS) and the list of the
+   challenges (OPTIONS, CHALLENGES). Included in mode_sel.c. The rules and the prizes are in port/cups.c and challenges.c. */
+s32 port_challenges_done(s32 course);
+char *port_challenge_course(s32 course);
+char *port_challenge_text(s32 course, s32 n);
 s32 port_cup_start(s32 cup);
 s32 port_cups_won(void);
 const char *port_cup_name(s32 cup);
@@ -176,6 +179,48 @@ static void _effects_run(DrawTable *ot) {
             if (open) {
                 port_effect_set(sel, port_effect(sel) + way);
             }
+        }
+    }
+}
+
+/* The challenges, a page for each course */
+static void _challenges_run(DrawTable *ot) {
+    static s32 course;
+    s32 i, k, done, x, way;
+
+    for (;;) {
+        done = port_challenges_done(course);
+        g_NextPrim = _option_words(ot, g_NextPrim, "CHALLENGES", 0x64, 0x18, 1);
+        for (i = 0; i < 10; i++) { /* all the courses: what is done there */
+            x = -117 + i * 24;
+            for (k = 0; k < 3; k++) {
+                u32 c = port_challenges_done(i) >> k & 1 ? RGB(60, 230, 70) : RGB(52, 52, 62);
+
+                _box(ot, 3, x + k * 6, -70, x + 5 + k * 6, -62, c, _shaded(c, 180));
+            }
+            if (i == course) {
+                _box(ot, 4, x - 3, -73, x + 20, -59, RGB(255, 255, 255), RGB(255, 210, 60));
+                _box(ot, 4, x - 2, -72, x + 19, -60, 0, 0);
+            }
+        }
+        _small(ot, port_challenge_course(course), 0x54);
+        for (i = 0; i < 3; i++) {
+            u32 c = done >> i & 1 ? RGB(60, 230, 70) : RGB(52, 52, 62);
+
+            _box(ot, 3, -0x78, -0x0E + i * 0x18, -0x6E, -0x04 + i * 0x18, c, _shaded(c, 180));
+            g_NextPrim = MainMenu_DrawText(ot, g_NextPrim, port_challenge_text(course, i), 0x3A, 0x6B + i * 0x18);
+        }
+        _small(ot, done == 7 ? "Its board is yours: under CUSTOM" : "All three win this course's board", 0xC0);
+        _small(ot, "Play them in free style", 0xCE);
+        MainMenu_EndFrame(ot);
+        if (g_Pad1Pressed & 0x30) {
+            Sound_PlayEffect(5, 0x7F);
+            return;
+        }
+        way = g_Pad1Pressed & 0x9000 ? 9 : g_Pad1Pressed & 0x6000 ? 1 : 0;
+        if (way != 0) {
+            course = (course + way) % 10;
+            Sound_PlayEffect(0, 0x7F);
         }
     }
 }
