@@ -23,7 +23,7 @@ typedef struct {                /* how a primitive is drawn */
     int weather;                /* VIDEO_HAZY: the weather's haze is over it, by its distance; VIDEO_SKY; VIDEO_FLAKE: a
                                    line with round soft ends: u along, v across in halves of its width, window its length * 256 */
 } VideoPrim;
-enum { VIDEO_HAZY = 1, VIDEO_SKY, VIDEO_FLAKE };
+enum { VIDEO_HAZY = 1, VIDEO_SKY, VIDEO_FLAKE, VIDEO_TRACK }; /* TRACK: a board's: v -1 to 1 across it, u 1 = it has a colour */
 enum { VIDEO_SOFT_SPRAY = 0x5A, VIDEO_SOFT_SHADOW = 0x5B }; /* a puff of snow, a rider's shadow: soft edges */
 
 extern int video_renders; /* the primitives are wanted */

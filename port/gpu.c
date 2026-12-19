@@ -4,6 +4,7 @@
 #include "runtime.h"
 #include "video.h"
 #include "big_buffer.h"
+#include "tracks.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -403,6 +404,38 @@ static int tinted(int c, int i)
     return c > 255 ? 255 : c;
 }
 
+/* A stretch of a board's track: a groove across it, deepest along its middle; on the PS1's picture flat */
+static void track(const Track *t)
+{
+    u32 c = 0;
+    for (int i = 0; i < 3; i++) {
+        int k = (int)(t->colour >> i * 8 & 255);
+        c |= (u32)(look ? tinted(k, i) : k) << i * 8;
+    }
+    if (video_renders) {
+        VideoPrim p = video_prim(0, 0, 1, 0, 0, 0);
+        VideoVtx q[4];
+        for (int i = 0; i < 4; i++)
+            q[i] = (VideoVtx){t->x[i] + (float)g.off_x, t->y[i] + (float)g.off_y, t->z[i], c | (u32)(t->alpha * 255) << 24, t->colour ? 1 : 0, i & 1 ? 1 : -1, 0};
+        p.weather = VIDEO_TRACK;
+        p.shape = 1;
+        video_quad(q, &p);
+    }
+    if (t->alpha < 0.3f)
+        return;
+    Vtx v[4];
+    memset(v, 0, sizeof v);
+    u32 flat = t->colour ? c : 0x101820; /* that is taken away from the snow */
+    for (int i = 0; i < 4; i++)
+        v[i].x = sx11(t->xy[i]) + g.off_x, v[i].y = sx11(t->xy[i] >> 16) + g.off_y,
+        v[i].r = flat & 255, v[i].g = flat >> 8 & 255, v[i].b = flat >> 16 & 255;
+    int renders = video_renders;
+    video_renders = 0; /* it has been drawn there */
+    triangle(&v[0], &v[1], &v[2], 0, 0, 0, 1, t->colour ? 0 : 2 << 5, 0, 0, 0, 0);
+    triangle(&v[1], &v[2], &v[3], 0, 0, 0, 1, t->colour ? 0 : 2 << 5, 0, 0, 0, 0);
+    video_renders = renders;
+}
+
 static void polygon(const u32 *w)
 {
     u32 op = w[0] >> 24;
@@ -607,6 +640,8 @@ static void execute(const u32 *w, int n)
     } else if (op >= 0x20 && op < 0x40) {
         if (op == FLAKE_CODE && gpu_race_list && ((const Flake *)gpu_packet)->mark == FLAKE_MARK)
             flake(gpu_packet);
+        else if (op == TRACK_CODE && gpu_race_list && ((const Track *)gpu_packet)->mark == TRACK_MARK)
+            track(gpu_packet);
         else
             polygon(w);
     } else if (op >= 0x40 && op < 0x60) { /* lines: (colour,) point pairs */

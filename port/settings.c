@@ -74,6 +74,7 @@ int opt_half_turn = 1;                                      /* smooth_moves.c: R
 int opt_sixty = 1;                                          /* between.c: 60 pictures a second in races */
 int opt_high_quality = 1; /* smooth textures and edges, HD pictures, smooth moves and the half turn (settings_quality) */
 int opt_snow_spray;                                         /* 0 = the game's burst, 1 = smaller, 2 = a thin trail */
+int opt_tracks = 1;                                         /* tracks.c: the boards' lines stay in the snow */
 int port_snow_spray(void) { return opt_snow_spray; }        /* for src/ovl/shared/SnowSpray_Draw.c */
 int opt_weather[10], opt_time[10];                          /* weather.c: for each course, 0 = at random */
 int skip_loading = 1;                                       /* cdrom.c: 1 = do not wait for the drive */
@@ -110,6 +111,7 @@ Setting settings[] = {
     {"widescreen", &opt_wide, yes_no, 0, 0},
     {"fullscreen", &opt_fullscreen, yes_no, 0, 0},
     {"snow_spray", &opt_snow_spray, "burst,smaller,trail", 0, 0},
+    {"board_tracks", &opt_tracks, yes_no, 0, 0},
     {"sixty_fps", &opt_sixty, yes_no, 0, 0},
     {"save_pictures", &opt_save_pictures, yes_no, 0, 0},
     {"fast_forward", &opt_fast_forward, "2,3,4,5,6", 0, 0},

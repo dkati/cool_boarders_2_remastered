@@ -176,6 +176,7 @@ extern s32 port_state_loading(void); /* port/state.c */
 extern s32 port_state_point(StateVar *v, s32 count, s32 paused);
 extern void *port_weather_state(void); /* port/weather.c */
 extern void *port_hour_state(void);
+extern void port_tracks_clear(void); /* port/tracks.c */
 extern void port_pause_lines(u8 **from, u8 **to);
 extern s32 port_pause_choice(s32 line);
 extern s32 g_BoardSurface;
@@ -330,6 +331,9 @@ s32 Race_Loop(s32 mode, s32 time) {
     s32 board_a[16], board_b[16];
 #endif
 
+#ifdef PORT
+    port_tracks_clear();
+#endif
     late[0] = late[1] = 150;
     fade_at = time - 51;
     g_RaceStage = mode;

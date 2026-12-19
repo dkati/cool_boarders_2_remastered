@@ -91,6 +91,20 @@ LINE(O draw_ps(P p) {
         o.keep = 1 - a;
         return o;
     }
+    if (flags & 16384) {   /* a board's track: the snow darker and bluer in it, with a light edge where it was pushed aside */
+        float v = abs(p.uv.y), far = fog.z * (1 - exp(-max(p.dist - fog.x, 0) * fog.y));
+        float groove = 1 - smoothstep(0.45, 0.8, v), edge = smoothstep(0.55, 0.8, v) * (1 - smoothstep(0.8, 1, v));
+        float a = p.col.a * (1 - far);
+        if (p.uv.x > 0.5) {
+            float k = a * (0.8 * groove + 0.35 * edge);
+            o.c = float4(c * k, 0);
+            o.keep = 1 - k;
+        } else {
+            o.c = float4(0.07 * edge * a * light.rgb, 0);
+            o.keep = float4(1 - a * groove * float3(0.40, 0.31, 0.17), 1);
+        }
+        return o;
+    }
     float2 dx = ddx(p.uv);
     float2 dy = ddy(p.uv);
     float soft = 1, solid = 1;

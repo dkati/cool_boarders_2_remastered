@@ -46,6 +46,7 @@ static const struct { const char *name; int group; const wchar_t *text, *choices
     {"screen_effect", PICTURE, L"Old television effect", L"Off|Dark lines|Dark lines and bent glass",
      L"Makes the picture look like on a television of the nineties. Key: F7"},
     {"fullscreen", PICTURE, L"Full screen", NULL, L"The game fills the whole screen when it starts. Key: F11"},
+    {"board_tracks", GAME, L"Board tracks in the snow", NULL, L"The line of every board stays in the snow until the race is over"},
     {"snow_spray", GAME, L"Snow spray", L"Big burst, as in the game|30% smaller|A thin trail",
      L"The powder that flies up behind the board"},
     {"sixty_fps", PICTURE, L"60 FPS", NULL,

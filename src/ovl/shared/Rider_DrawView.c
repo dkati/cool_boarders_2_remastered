@@ -25,6 +25,9 @@ extern void GsSetRefView2L();
 extern s32 port_weather_view(u32 *org, s32 length, MATRIX *m, s32 h, s32 dx, s32 dy, s32 dz, s32 who, s32 how, s32 outside, u32 **next, s32 room);
 extern s32 port_packets_left(void); /* port/vars.c */
 extern void port_weather_heard(s32 who);
+extern void port_track_mark(s32 i, s32 *pos, SVECTOR *tri, s32 *piece, s32 yaw, s32 on); /* port/tracks.c: the boards' lines in the snow */
+extern void port_tracks_draw(u32 *table, s32 length, MATRIX *m, s32 *move, s32 h, s32 *org, s32 shift, u32 **next, s32 room);
+extern s32 g_DepthShift;
 extern MATRIX g_GsViewMatrix;
 extern long ReadGeomScreen(void);
 #endif
@@ -162,8 +165,24 @@ s32 Rider_DrawView(DrawTable *ot, s32 who, s32 paused, s32 mode, s32 draw) {
     }
 #ifdef PORT
     i = port_redraw ? 2 : paused != mode;
+    sw = 0;
     if (i == 0) {
         port_weather_heard(who);
+    }
+    for (o = NULL; i == 0 && who == 0 && sw < RIDERS; sw++) {
+        o = g_Riders[sw];
+        if (o->record.active != 0 && (u32)o->now.piece < *(u16 *)((u8 *)g_CoursePieces - 4)) {
+            port_track_mark(sw, o->now.pos, o->now.corners, g_CoursePieces[o->now.piece].pos, o->turn.vy,
+                            o->now.air != 0 || o->rail != 0 || o->now.normal[1] == 0 ? 0 : o->fall != 0 ? 2 : 1);
+        }
+    }
+    {
+        s32 move[3];
+
+        move[0] = g_GsViewMatrix.t[0];
+        move[1] = g_GsViewMatrix.t[1];
+        move[2] = g_GsViewMatrix.t[2];
+        port_tracks_draw(ot->org, ot->length, &g_GsViewMatrix, move, ReadGeomScreen(), b->pos, g_DepthShift + 3, &g_NextPrim, port_packets_left());
     }
     o = view != 3 && view != 5 ? r : NULL; /* the camera stands still in those */
     if (port_weather_view(ot->org, ot->length, &g_GsViewMatrix, ReadGeomScreen(), o ? r->last.pos[0] - r->last2.pos[0] : 0,
