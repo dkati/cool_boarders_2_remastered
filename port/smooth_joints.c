@@ -48,6 +48,8 @@ void port_smooth_joints(u8 *tmd, const u8 *pieces, s32 n)
     u32 objects = *(const u32 *)(tmd + 8), count = 0, room = 0;
     u8 *table = tmd + 0xC;
     Corner *all = NULL;
+    if (*(const u32 *)(tmd + 4) & 1) /* set up already: the Big Air Master has the same models more than once */
+        return;
     for (s32 i = 0; i < n; i++) {
         const u8 *piece = pieces + i * PIECE_SIZE;
         const s32 *pos = (const s32 *)piece, *object = (const s32 *)(piece + PIECE_OBJECTS);
