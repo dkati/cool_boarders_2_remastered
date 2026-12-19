@@ -2,6 +2,20 @@
 
 What is new in the game and the workshop, newest first. 🟡 = made and tested by scripts, but not yet played by a person.
 
+## Four cups and their prizes 🟡
+
+A new competition: **COMPETITION**, **CUPS**.
+
+- **The cups:** Sunny, Night, Snow (at night, light snow) and Rain. Each is five races on random courses, others every time, never one twice in a cup.
+- **Who wins a race:** tricks and time together, as TOTAL in the free ride. The list in the race shows the totals so far. A fall costs points.
+- You go on to the next race whatever your place. The most points after five races win the cup, and a golden cup shows over it in the menu.
+- **All four won:** ice clothes for every rider, the neon board in each style (under CUSTOM; it glows at night), and colours for the snow spray and your tracks.
+- **The colours:** **OPTIONS**, **EFFECTS**: Off, Blue, Pink, Green or Rainbow, for SPRAY and TRACKS. Both are off until you choose. Two players share them.
+- Clearing the memory card takes the cups and prizes away again.
+- **Switch:** workshop, **Settings**, **Gameplay**, **Unlock the cups' prizes**. In `cb2.ini`: `unlock_cup_prizes`.
+
+Put right at the same time: at night and at sunset the empty space behind a course was white.
+
 ## Board tracks in the snow 🟡
 
 The line that a board draws in the snow stays until the race is over.

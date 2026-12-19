@@ -430,6 +430,9 @@ s32 Race_Loop(s32 mode, s32 time) {
                 STATE_VAR(late), STATE_VAR(state), STATE_VAR(resume), STATE_VAR(playing), STATE_VAR(who),
                 STATE_VAR(last_left), STATE_VAR(slow), STATE_VAR(fade), STATE_VAR(fade_at), STATE_VAR(wind),
                 {"weather", port_weather_state(), 4, STATE_VALUE}, {"hour", port_hour_state(), 4, STATE_VALUE},
+#ifdef OVL_SBC2
+                {"falls", g_ContestFalls, sizeof(g_ContestFalls), STATE_VALUE},
+#endif
 #ifdef COUNTDOWN
                 STATE_VAR(music),
 #endif

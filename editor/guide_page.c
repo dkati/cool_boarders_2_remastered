@@ -100,7 +100,7 @@ static const Part parts[] = {
         {L"Alley_Oop", L"A spin of 360 degrees or more to the uphill side: left on one wall, right on the other. 30 points extra", NULL, {TRICK_PIPE, 0, 0, -2, 0}},
         {L"Freshfish", L"A Stalefish that is done backside", L"Down R2", {TRICK_PIPE_LEFT, STALEFISH, 0, 0, 0}},
         {L"Change your grabs", L"The same grab as in the jump before gives only 80 percent of the points", NULL, {TRICK_PIPE, INDY, METHOD, 0, 0}}}},
-    {L"Unlockables", L"All riders and boards at once, or the gold clothes: switch them on in Settings, under Gameplay", {
+    {L"Unlockables", L"Anything at once: switch it on in Settings, under Gameplay", {
         {L"More courses", L"You start with three. Get through stage 3 of the competition for six, stage 6 for nine, and finish in the top three for all ten", NULL, {0}},
         {L"Mirror mode", L"Finish the competition in the top three. Then hold R1 as you choose the competition or free style", L"R1 + X", {0}},
         {L"Hard mode", L"Finish the competition in mirror mode in the top three. Then hold L1 as you choose the competition", L"L1 + X", {0}},
@@ -112,7 +112,9 @@ static const Part parts[] = {
         {L"Special free style board", L"Hold the best trick on five courses", NULL, {0}},
         {L"Special all-around board", L"Hold the best total on five courses", NULL, {0}},
         {L"Where records count", L"In free style, alone, not in mirror mode. A special board comes after TYPE 3 of its style", NULL, {0}},
-        {L"Gold clothes", L"Win the trick contest in mirror mode. They are for every rider", NULL, {0}}}},
+        {L"Gold clothes", L"Win the trick contest in mirror mode. They are for every rider", NULL, {0}},
+        {L"Ice clothes, neon boards, coloured snow spray and tracks",
+         L"Win all four cups: COMPETITION, CUPS. Choose the colours in OPTIONS, EFFECTS", NULL, {0}}}},
 };
 enum { PARTS = sizeof parts / sizeof parts[0], MOST = sizeof parts[0].line / sizeof parts[0].line[0] };
 

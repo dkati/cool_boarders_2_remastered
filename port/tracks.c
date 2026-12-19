@@ -162,4 +162,3 @@ void port_tracks_draw(u32 *table, s32 length, const s16 *m, const s32 *move, s32
     *next = (u8 *)p;
 }
 
-int port_track_colour(void) { return EFFECT_OFF; }

@@ -5,6 +5,7 @@
 #include "video.h"
 #include "big_buffer.h"
 #include "tracks.h"
+#include "prize_boards.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -487,13 +488,17 @@ static void polygon(const u32 *w)
             v[i].fx = (float)v[i].x, v[i].fy = (float)v[i].y, v[i].dist = 1;
     }
     int soft = quad && textured && !gouraud ? soft_of(w) : 0;
+    int glows = textured && exact == n && !gpu_race_list && clut_x == 768 && (clut_y == 0x1EF || clut_y == 0x1F6) &&
+                prize_board_glows(&gpu_vram[clut_y][clut_x]); /* a neon board: as bright in the dark */
+    for (int i = 0; i < n && glows; i++)
+        v[i].r = v[i].g = v[i].b = 160;
     int sky = textured ? clut_y == 511 && clut_x == 768 : raw && !sky_over; /* Sky_Draw.c; after it raw is the arrow's */
-    if (look && exact == n && soft >> 8 != VIDEO_SOFT_SHADOW && (textured || !raw || sky)) { /* the light of the weather */
+    if (look && !glows && exact == n && soft >> 8 != VIDEO_SOFT_SHADOW && (textured || !raw || sky)) { /* the light of the weather */
         sky_over |= !sky;
         for (int i = 0; i < n; i++) {
             if (textured && raw)
                 v[i].r = v[i].g = v[i].b = 128;
-            if (!(sky && look->dyed))
+            if (!(sky && look->dyed) && !(soft && video_renders)) /* (the spray gets its light in the shader) */
                 v[i].r = tinted(v[i].r, 0), v[i].g = tinted(v[i].g, 1), v[i].b = tinted(v[i].b, 2);
         }
         hazy = sky ? VIDEO_SKY : VIDEO_HAZY;
@@ -631,12 +636,18 @@ static void execute(const u32 *w, int n)
     if (op == 0x02) { /* fill rectangle (ignores drawing area and mask) */
         int x = w[1] & 0x3F0, y = (w[1] >> 16) & 0x1FF;
         int ww = ((w[2] & 0x3FF) + 15) & ~15, hh = (w[2] >> 16) & 0x1FF;
-        u16 c = rgb24to15(w[0]);
+        u32 rgb = w[0] & 0xFFFFFF;
+        if (look) { /* what is behind the course: dark at night too */
+            rgb = 0;
+            for (int i = 0; i < 3; i++)
+                rgb |= (u32)fminf((float)(w[0] >> i * 8 & 255) * look->tint[i], 255) << i * 8;
+        }
+        u16 c = rgb24to15(rgb);
         for (int j = 0; j < hh; j++)
             for (int i = 0; i < ww; i++)
                 gpu_vram[(y + j) & 511][(x + i) & 1023] = c;
         video_touch(x, y, ww, hh);
-        video_fill(x, y, ww, hh, w[0] | 0xFF000000u);
+        video_fill(x, y, ww, hh, rgb | 0xFF000000u);
     } else if (op >= 0x20 && op < 0x40) {
         if (op == FLAKE_CODE && gpu_race_list && ((const Flake *)gpu_packet)->mark == FLAKE_MARK)
             flake(gpu_packet);

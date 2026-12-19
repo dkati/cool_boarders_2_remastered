@@ -28,6 +28,29 @@ static s32 g_ContestFarthest, g_ContestJumpCount; /* the farthest piece a full r
 
 #include "ovl/shared/kickers.h" /* the kickers of kickers.txt: built, drawn and ridden on */
 
+extern s32 port_cup_of(s32 contest); /* port/cups.c: which cup it is, or -1 */
+extern s32 port_cup_total(s32 course, s32 tricks, s32 time, s32 falls);
+#define CUP_ON (port_cup_of(g_SetupBlock.trickContest) >= 0)
+/* In a cup a fall costs points, as in the free ride's TOTAL: how often each of the 8 has fallen in this race */
+static u8 g_ContestFalls[8];
+static void _contest_falls(void) {
+    static u8 down[8];
+    s32 k, who;
+
+    for (k = 0; k < RIDERS; k++) {
+        who = g_Riders[k]->start->who;
+        if (who < 0 || who >= 8) {
+            continue;
+        }
+        if (g_RaceClock < 0) {
+            g_ContestFalls[who] = 0;
+        } else if (g_Riders[k]->fall != 0 && !down[who] && g_ContestFalls[who] < 99) {
+            g_ContestFalls[who]++;
+        }
+        down[who] = g_Riders[k]->fall != 0;
+    }
+}
+
 static void _contest_add(s32 who, s32 points) {
     s32 n;
 
@@ -374,6 +397,7 @@ static void _contest_short_form(void) {
             last[i] = g_Racers[i].piece;
         }
         memset(g_ContestJumps, 0, sizeof(g_ContestJumps));
+        memset(g_ContestFalls, 0, sizeof(g_ContestFalls));
         g_ContestFarthest = 0;
         g_ContestJumpCount = 0;
         started = 1;
@@ -420,6 +444,7 @@ static void _contest_short_form(void) {
             }
         }
         if (fell) {
+            g_ContestFalls[who]++;
             n /= 3; /* about what a fall leaves (Trick_LosePoints) */
         }
         _contest_add(who, n);
@@ -429,6 +454,7 @@ static void _contest_short_form(void) {
 /* Each frame of the race, not paused */
 static void _contest_frame(void) {
     if (CONTEST_ON && g_RaceStage < 6) {
+        _contest_falls();
         _contest_short_form();
     }
 }

@@ -121,6 +121,19 @@ void port_card_clear(void)
     save_card();
 }
 
+/* Frame 40, between the list of broken sectors and the copy of the header, which the PS1 leaves empty: the PC's own
+   progress (cups.c). Read it, or write it into the card's file */
+void mc_spare(void *data, int size, int save)
+{
+    load_card();
+    if (!save) {
+        memcpy(data, frame(40), (size_t)size);
+        return;
+    }
+    memcpy(frame(40), data, (size_t)size);
+    save_card();
+}
+
 /* ---- directory -------------------------------------------------------------- */
 static u32 rd32(const u8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (u32)p[3] << 24; }
 static void wr32(u8 *p, u32 v) { p[0] = v, p[1] = v >> 8, p[2] = v >> 16, p[3] = v >> 24; }

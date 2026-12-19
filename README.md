@@ -37,9 +37,10 @@ game shows a window that opens this folder, and begins when the disc is there. [
 - ✅ [The workshop](#the-workshop): your own boards (up to 12 for each style), jackets and pants for every rider with your own pictures and logos, all sharable; your own music next to the game's songs; every setting and unlockable ([see the picture](#pictures))
 - ✅ New tricks for every rider: four grabs (Japan Air, Rocket Air, Roast Beef, Crail), Nose Press, Tail Press and Butter 360 on the snow, and Rodeo and Cork spins up to Triple Rodeo and Double Cork in big air (in the half pipe too). The workshop's Guide shows them all ([see the picture](#pictures))
 - ✅ Trick contest: a new competition on the same slopes, won by the most trick points, with computer riders that grab, spin and flip. COMPETITION has TIME and TRICK, each saved apart. 🟡 In mirror mode too, won in first place for gold clothes for every rider. ✅ Kickers of your own on its courses, painted pink as in big air: F4 in the race marks one where you are, and `kickers.txt` sets its size
+- 🟡 Four cups (sunny, night, snow, rain): five random courses each, tricks and time together. Win all four for ice clothes, a neon board and coloured snow spray and tracks
 - ✅ Half pipe list of your tricks (the latest in green, FS and BS spins apart, since the judges mark down a trick done twice in a row), and the FAKIE sign in every camera view
 - ✅ Weather for each of the ten courses: sunny, light snow, heavy snow or rain, or a new one for every race. For looks and sounds only: speed and records stay the same ([see the picture](#pictures)). 🟡 The time of day too: day, sunset with a low sun, or night with a moon and stars. The boards' tracks stay in the snow for the whole race, the rivals' too
-- ✅ Feet and miles or metres and kilometres. 🟡 OPTIONS in the main menu: the records, and clearing the memory card to start over
+- ✅ Feet and miles or metres and kilometres. 🟡 OPTIONS in the main menu: the records, the colours won with the cups, and clearing the memory card to start over
 
 **Todo list, aka upcoming changes:** [here →](docs/TODO.md)
 

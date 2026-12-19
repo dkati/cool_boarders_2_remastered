@@ -24,7 +24,12 @@
 #define RA_SKY_TURN g_SkyTurns
 #endif
 #if defined(OVL_SBC1) || defined(OVL_SBC2)
+#ifdef PORT
+extern s32 port_cup_course(s32 contest, s32 n); /* port/cups.c */
+#define RA_COURSE port_cup_course(g_SetupBlock.trickContest, g_SetupBlock.stage)
+#else
 #define RA_COURSE g_SetupBlock.stage
+#endif
 #else
 #define RA_COURSE g_Race->course
 #endif

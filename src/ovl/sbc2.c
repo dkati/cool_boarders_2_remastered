@@ -687,9 +687,25 @@ s32 Champ_AfterRace(s32 need, s32 *places, s32 *points) {
     ShContest *t;
 
     if (g_RaceEnd != 3) {
+#ifdef PORT
+        s32 starts[8];
+
+        for (i = 0; i < 8; i++) {
+            starts[i] = g_Contest->e[i].sum; /* how long after the first each began, until the times are written there */
+        }
+#endif
         RaceSound_LoadFiles(0x27, 0x28);
         Sound_PlayEffectOn(0xB9C, 0x800000, 2, 0xC0);
         Racers_Finish(g_RaceEnd);
+#ifdef PORT
+        if (port_cup_of(g_Setup->trickContest) >= 0) { /* a cup: the tricks and the time together */
+            for (i = 0; i < 8; i++) {
+                if (g_Contest->e[i].sum > 0) {
+                    g_Contest->e[i].points = port_cup_total(g_Race->course, g_Contest->e[i].points, g_Contest->e[i].sum - starts[i], g_ContestFalls[i]);
+                }
+            }
+        }
+#endif
         Champ_Rank(places, points, g_Contest, me);
         res = Champ_ShowResults(1, g_Contest, me, need, places, points);
         if (g_Contest->round >= last
@@ -1434,6 +1450,9 @@ s32 Champ_ShowResults(s32 state, ShContest *t, s32 me, s32 need, RankList *place
     if (need >= 0 && (need < place || place < 0)) {
         Music_Play(0x11, 1);
         SpuSetKey(0, 0x800000);
+#ifdef PORT
+    } else if (port_cup_of(g_Setup->trickContest) >= 0) { /* a cup opens no courses */
+#endif
     } else if (g_Setup->hardMode == 0 && g_Setup->noRecords == 0) {
         /* stages 3 and 6 of the championship open new courses */
         open = g_Setup->mirrorMode != 0 ? &g_Setup->mirrorCoursesOpen : &g_Setup->coursesOpen;
@@ -1455,6 +1474,11 @@ s32 Champ_ShowResults(s32 state, ShContest *t, s32 me, s32 need, RankList *place
     r.sel = 0;
     r.result = -1;
     r.save = t->round == 2 || t->round == 5;
+#ifdef PORT
+    if (port_cup_of(g_Setup->trickContest) >= 0) { /* a cup is short: not saved half way */
+        r.save = 0;
+    }
+#endif
     r.timer = r.len = 0; /* the original sets them for RES_IN and RES_COUNT only */
     if (state == RES_IN) {
         r.timer = r.len = 0x1E;
@@ -1942,7 +1966,7 @@ void *Champ_DrawResults(u32 *ot, void *p, s32 press, Results *r, RankList *place
             rgb[0] = rgb[1] = rgb[2] = shade;
             rgb[3] = g_ResultsFontColour[3]; /* the first letter of the font */
             p = Draw_Text(ot, p, &g_ResultsFont, g_ResultsHeadings[3 + i].clut, sx + g_ResultsHeadingPlaces[i] - 4, sy + 1,
-                          "SCORE", rgb, 0);
+                          port_cup_of(g_Setup->trickContest) >= 0 ? "TOTAL" : "SCORE", rgb, 0);
             continue;
         }
 #endif

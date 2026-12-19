@@ -5,6 +5,7 @@ extern void SetTransMatrix();
 #ifdef PORT
 extern void port_soft(void *prim, int what, int n); /* port/gpu.c: drawn soft */
 extern int port_soft_on(void);                       /* port/gpu.c: the modern picture */
+extern u32 port_spray_colour(s32 n);                  /* port/cups.c: the cups' prize */
 extern int port_snow_spray(void);                    /* port/settings.c: 0 = burst, 1 = smaller, 2 = a thin trail */
 #endif
 
@@ -30,6 +31,9 @@ void SnowSpray_Draw(DrawTable *ot, SnowSpray *tr, void *coord) {
     long otz, interp, flag;
     s32 i, k, a, b, h, w, sz, ww, hh, x;
     s16 *pa, *pb;
+#ifdef PORT
+    u32 colour;
+#endif
 
     PushMatrix();
     GsGetLs(coord, &m);
@@ -102,7 +106,12 @@ void SnowSpray_Draw(DrawTable *ot, SnowSpray *tr, void *coord) {
         p->y2 = sxy[1];
         p->x3 = x + ww;
         p->y3 = sxy[1];
+#ifdef PORT
+        colour = port_spray_colour(i);
+        setRGB0(p, colour & 255, colour >> 8 & 255, colour >> 16 & 255);
+#else
         setRGB0(p, 0x40, 0x40, 0x40);
+#endif
         p->clut = 0x7435;
         p->tpage = 0x36;
 #ifdef PORT

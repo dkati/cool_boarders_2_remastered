@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "prize_boards.h"
 #include "../../editor/editor.h"
 #include "../../port/settings.h"
 #include "../../port/discs.h"
@@ -156,6 +157,9 @@ static void pump(int ms)
             }
 }
 
+static int prizes; /* in place of cups.c: all four cups are won */
+int port_cup_prizes(void);
+int port_cup_prizes(void) { return prizes; }
 int cd_read_file(const char *name, uint8_t *out, unsigned max); /* in place of cdrom.c */
 int cd_read_file(const char *name, uint8_t *out, unsigned max)
 {
@@ -990,6 +994,14 @@ int main(void)
     CHECK(port_own_boards_find() == 4 && port_own_board_now(0) == 1 && port_own_board_now(1) == 2); /* they stay */
     DeleteFileW(L"boards\\c.board");
     CHECK(port_own_boards_find() == 3 && port_own_board_now(0) == 0 && port_own_board_now(1) == 1);
+    prizes = 1; /* a neon board in each style, after the player's own */
+    CHECK(port_own_boards_find() == 6 && port_own_boards_of(0) == 2 && port_own_boards_of(1) == 2 && port_own_boards_of(2) == 2);
+    CHECK(port_own_board_use(0, 1) && port_own_board_kind(0) == 2);
+    memset(&vram[0x1EF][0x300], 0, 512);
+    port_own_board_load(0, 0x300, 0x1EF, 0x200, 0);
+    CHECK(prize_board_glows(&vram[0x1EF][0x300]) && port_own_boards_find() == 6 && port_own_board_now(0) == 1);
+    prizes = 0;
+    CHECK(port_own_boards_find() == 3 && port_own_board_use(0, 0) && port_own_board_use(1, 1));
     port_own_board_word(0x1A0, 0xF0);
     CHECK(vram[0xF0][0x1A0] == 0xFFFF && vram[0xF8][0x1A0] == 0x8EFF);
 

@@ -44,7 +44,7 @@ static void Hud_DrawContestList(DrawTable *w, s32 mine) {
         while (k < 10) {
             line[k++] = ' ';
         }
-        d = g_Contest->e[n].points;
+        d = Hud_ContestPoints(n);
         line[k + 3] = '0' + d % 10;
         line[k + 2] = d >= 10 ? '0' + d / 10 % 10 : ' ';
         line[k + 1] = d >= 100 ? '0' + d / 100 % 10 : ' ';

@@ -26,6 +26,8 @@ s32 State_GoInit(GameState *state, s32 arg1) {
 }
 
 #ifdef PORT
+extern s32 port_cup_of(s32 contest); /* port/cups.c: a cup, or -1 */
+extern s32 port_cup_course(s32 contest, s32 n); /* its course in race n; n in any other competition */
 extern int port_test_ending(void); /* port/platform.c: CB2_ENDING, for tests */
 s32 State_GoEnding(GameState *state, s16 *choice);
 #endif
@@ -67,7 +69,11 @@ s32 State_GoRaceMenu(GameState *state, s16 arg1) {
     mode = &g_SetupBlock.mode;
     state->memory = 0x4000;
     if (*mode == 0) {
+#ifdef PORT
+        g_SetupBlock.course = port_cup_course(g_SetupBlock.trickContest, g_SetupBlock.stage);
+#else
         g_SetupBlock.course = g_SetupBlock.stage;
+#endif
     }
     File_Read(0x5D, 0, NULL, 0x104);
     id = 0x5E;
@@ -274,7 +280,7 @@ s32 State_SetUpRace(GameState *state, s32 arg1) {
 #ifdef PORT
             if (g_SetupBlock.trickContest != 0) { /* a trick contest (trick_contest.h): no big air, the race at once,
                                                      with the pictures of its loading screen that the big air loads */
-                RaceFiles_LoadingPictures(g->stage, g->sel[0].v[0]);
+                RaceFiles_LoadingPictures(port_cup_course(g->trickContest, g->stage), g->sel[0].v[0]);
                 State_ContestStarts(g);
                 g->mode = 1;
                 arg1 = 2;
@@ -300,8 +306,13 @@ s32 State_SetUpRace(GameState *state, s32 arg1) {
         race:
 #endif
             ret = 7;
+#ifdef PORT
+            g->course = port_cup_course(g->trickContest, g->stage);
+            RaceFiles_LoadChamp(state, g, g->course, arg1);
+#else
             g->course = g->stage;
             RaceFiles_LoadChamp(state, g, g->stage, arg1);
+#endif
             state->mode = 6;
             state->memory = 0x5CA70;
             break;
@@ -379,6 +390,11 @@ s32 State_SetUpRace(GameState *state, s32 arg1) {
             }
         }
         left = g_StageGoals[two][g->stage];
+#ifdef PORT
+        if (port_cup_of(g->trickContest) >= 0) { /* a cup goes on whatever the place */
+            left = 0;
+        }
+#endif
         g_RoundInfo[0] = g->stage;
         g_RoundInfo[3] = sum;
         g_RoundInfo[2] = left;

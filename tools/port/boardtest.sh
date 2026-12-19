@@ -7,7 +7,7 @@ BIN=${CB2_GCC_DIR:-$HOME/.local/share/winlibs-gcc-16.2.0}/mingw64/bin
 D=build/boardtest
 rm -rf $D
 mkdir -p $D
-"$BIN/gcc" -O2 -g -Wall -Wextra -Iport tools/port/boardtest.c $(ls editor/*.c | grep -v main.c) $(sh editor/shared.sh) port/own_boards.c port/own_clothes.c \
+"$BIN/gcc" -O2 -g -Wall -Wextra -Iport tools/port/boardtest.c $(ls editor/*.c | grep -v main.c) $(sh editor/shared.sh) port/own_boards.c port/prize_boards.c port/own_clothes.c \
     -o $D/boardtest.exe -Wl,--image-base=0x60200000 -Wl,--disable-dynamicbase \
     -lcomdlg32 -lshell32 -lgdi32 -luser32 -lole32 -lwindowscodecs -luuid -lwinmm -lhid -lsetupapi
 [ -z "$1" ] || cp "$1" $D/photo.png

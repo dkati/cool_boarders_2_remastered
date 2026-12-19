@@ -4,6 +4,7 @@
 #include "big_buffer.h"
 #include "clothes.h"
 #include "video.h"
+#include "cups.h"
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
@@ -20,11 +21,13 @@ typedef struct { Clothes c; wchar_t name[OWN_NAME + 16]; } One;
 static One *all[KINDS];
 static int count[KINDS];
 static struct { int rider, worn[KINDS]; Clothes c[KINDS]; int own[KINDS]; } race[2]; /* what the players wear in the race */
+static int ice;  /* the four cups won (cups.c): ice clothes for every rider, after those */
 static int gold; /* the trick contest won in mirror mode (GOLD_WON): gold clothes for every rider, after their own */
 
 void port_own_clothes_gold(s32 won)
 {
     gold = won != 0;
+    ice = port_cup_prizes();
 }
 
 /* Gold clothes: bright at the top, deeper below, with dark gold edges, as if of metal */
@@ -36,6 +39,17 @@ static void gold_clothes(Clothes *c, int kind, int rider)
     c->pattern = FADE;
     memcpy(c->colour, colours[kind], sizeof c->colour);
     c->has = kind == JACKET ? 6 : 3; /* jacket: collar and cuffs, zip; trousers: stripe, belt */
+}
+
+/* Ice clothes: pale blue, shining at the top, with frost on them and white edges */
+static void ice_clothes(Clothes *c, int kind, int rider)
+{
+    static const int colours[KINDS][OWN_COLOURS] = {{0xF4FDFF, 0x58B4EC, 0, 0xFFFFFF, 0x2C7CC0, 0xFFFFFF},
+                                                    {0xB8E6FC, 0x3C94D8, 0, 0xFFFFFF, 0x2468A8, 0xE4F8FF}};
+    clothes_new(c, kind, rider);
+    c->pattern = FADE;
+    memcpy(c->colour, colours[kind], sizeof c->colour);
+    c->has = kind == JACKET ? 6 : 3;
 }
 
 static int in_order(const void *a, const void *b)
@@ -101,6 +115,11 @@ void port_own_clothes_find(s16 *sel)
             One *q = &all[kind][count[kind]++];
             gold_clothes(&q->c, kind, r);
             wcscpy(q->name, L"*gold*");
+        }
+        for (int r = 0; ice && r < OWN_RIDERS && count[kind] < MOST; r++) {
+            One *q = &all[kind][count[kind]++];
+            ice_clothes(&q->c, kind, r);
+            wcscpy(q->name, L"*ice*");
         }
         for (int p = 0; p < 2; p++) {
             s16 *v = &sel[p * 5 + 2 + kind];

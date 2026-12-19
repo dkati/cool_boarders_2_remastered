@@ -83,6 +83,8 @@ The main files of `port/`:
 | `video.c`, `video_shaders.h` | The same primitives drawn by Direct3D 11 in high resolution |
 | `weather.c` | The weather and the time of day of a race: what falls, its light and haze (which `gpu.c` and `video_shaders.h` put in), the sound of the rain |
 | `tracks.c` | The boards' lines in the snow |
+| `cups.c` | The four cups, their prizes, and the PC's own progress on the memory card (the menus are in `src/ovl/cups_menu.h`) |
+| `prize_boards.c` | The boards that are won, drawn in code |
 | `hd_pictures.c` | HD versions of the game's pictures from the folder `textures` |
 | `sound.c`, `music.c` | Voices, CD music and movie sound; the player's playlist |
 | `discs.c`, `disc.c`, `cdrom.c` | Finding the discs and reading them |

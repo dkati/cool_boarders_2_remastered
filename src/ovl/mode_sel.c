@@ -178,11 +178,15 @@ static s32 _linked(void) {
    the video memory (CONTEST, MASTER and the 1 of 1P; K is R's stem and leg with the leg turned up as its arm), and
    put where the menu's pictures leave room, under each other, in the palette that all those words share */
 #define COMP_TRICK 0x40
+#define COMP_CUPS 0x80 /* the row of the cups (cups_menu.h) */
+static s32 _cups_run(DrawTable *ot);
+s32 port_cup_start(s32 cup);
 #define MENU_WORDS_X 0x380 /* where they are put */
 #define MENU_WORDS_Y 0x120
 #define MENU_WORD_W 64
 #define MENU_WORD_H 20
-#define MENU_WORDS_CLUT_Y (MENU_WORDS_Y + 2 * MENU_WORD_H) /* their own colours, at MENU_WORDS_X under them: */
+#define MENU_WORDS 3
+#define MENU_WORDS_CLUT_Y (MENU_WORDS_Y + MENU_WORDS * MENU_WORD_H) /* their own colours, at MENU_WORDS_X under them: */
 #define MENU_WORDS_CLUT_X 0x310 /* those of the yellow words, made blue */
 #define MENU_WORDS_CLUT_Y0 0x1C8
 typedef struct {
@@ -207,17 +211,21 @@ static const MenuLetterPiece s_pieces[] = {
     {1, 0, 16, 53, 64, 0, 0},                         /* 5: R */
     {0, 0, 16, 0, 12, 0, 0},                          /* 6: C */
     {1, 0, 16, 53, 58, 0, 0}, {1, 9, 16, 57, 64, 0, 0}, {1, 9, 16, 57, 64, -9, 1}, /* 7, 8, 9: K */
+    {0, 5, 16, 11, 21, 0, 0}, {0, 5, 7, 11, 21, -3, 0}, {0, 5, 6, 11, 21, -5, 0}, /* 10, 11, 12: U, the O without its top */
+    {2, 0, 16, 8, 19, 0, 0},                          /* 13: P */
+    {1, 0, 16, 27, 34, 0, 0},                         /* 14: S */
 };
 /* each letter: its first piece and how many */
-static const u8 s_letters[2][6][2] = {
+static const u8 s_letters[MENU_WORDS][6][2] = {
     {{0, 2}, {2, 1}, {3, 1}, {4, 1}},            /* TIME */
     {{0, 2}, {5, 1}, {2, 1}, {6, 1}, {7, 3}},    /* TRICK */
+    {{6, 1}, {10, 3}, {13, 1}, {14, 1}},         /* CUPS */
 };
-static const u8 s_letter_count[2] = {4, 5};
+static const u8 s_letter_count[MENU_WORDS] = {4, 5, 4};
 
 static void _menu_words(void) {
     static u16 from[3][17][18];
-    static u16 want[2 * MENU_WORD_H + 1][MENU_WORD_W / 4], now[2 * MENU_WORD_H + 1][MENU_WORD_W / 4]; /* + colours */
+    static u16 want[MENU_WORDS * MENU_WORD_H + 1][MENU_WORD_W / 4], now[MENU_WORDS * MENU_WORD_H + 1][MENU_WORD_W / 4]; /* + colours */
     static u8 out[MENU_WORD_H][MENU_WORD_W];
     static const u8 up[16] = {0, 1, 2, 3, 4, 5, 6, 1, 3, 3, 7, 11, 12, 14, 14, 15}; /* bottom colours to top ones */
     static s32 made;
@@ -226,19 +234,19 @@ static void _menu_words(void) {
     s32 n, k, i, x, y, left, right, c, at;
 
     r.w = MENU_WORD_W / 4;
-    r.h = MENU_WORD_H * 2 + 1;
+    r.h = MENU_WORD_H * MENU_WORDS + 1;
     r.x = MENU_WORDS_X;
     r.y = MENU_WORDS_Y;
     if (!made) {
         RECT f;
         f.x = MENU_WORDS_CLUT_X, f.y = MENU_WORDS_CLUT_Y0, f.w = 16, f.h = 1;
-        StoreImage(&f, (u_long *)want[2 * MENU_WORD_H]);
+        StoreImage(&f, (u_long *)want[MENU_WORDS * MENU_WORD_H]);
         DrawSync(0);
         for (i = 0; i < 16; i++) { /* yellow to blue: red and blue change places, less green */
-            u16 c = want[2 * MENU_WORD_H][i];
+            u16 c = want[MENU_WORDS * MENU_WORD_H][i];
             s32 red = c & 31, green = c >> 5 & 31, blue = c >> 10 & 31;
             if (c & 0x7FFF) {
-                want[2 * MENU_WORD_H][i] = (c & 0x8000) | (red << 10) | (green * 3 / 4 << 5) | (blue * 2 / 3);
+                want[MENU_WORDS * MENU_WORD_H][i] = (c & 0x8000) | (red << 10) | (green * 3 / 4 << 5) | (blue * 2 / 3);
             }
         }
         for (i = 0; i < 3; i++) { /* rows of 18 words, however wide the word is */
@@ -253,7 +261,7 @@ static void _menu_words(void) {
                 }
             }
         }
-        for (n = 0; n < 2; n++) {
+        for (n = 0; n < MENU_WORDS; n++) {
             for (y = 0; y < MENU_WORD_H; y++) {
                 for (x = 0; x < MENU_WORD_W; x++) {
                     out[y][x] = 15; /* nothing */
@@ -299,7 +307,7 @@ static void _menu_words(void) {
     }
     StoreImage(&r, (u_long *)now);
     DrawSync(0);
-    for (y = 0; y < 2 * MENU_WORD_H + 1; y++) {
+    for (y = 0; y < MENU_WORDS * MENU_WORD_H + 1; y++) {
         for (x = 0; x < MENU_WORD_W / 4; x++) {
             if (now[y][x] != want[y][x]) {
                 LoadImage(&r, (u_long *)want);
@@ -320,6 +328,9 @@ s16 ovl_mode_sel_entry(GameState *state) {
     s16 card = 0;      /* the memory card (SaveCard_Update); -1 has loaded */
     s32 asked = 0;
     s32 link_picture = 0;
+#ifdef PORT
+    s32 cup = -1;      /* chosen on the cups' screen */
+#endif
     s16 item;
     s32 how;           /* 1 go, 2 link cable, 3 the demonstrations, -1 nobody plays */
     s32 i, r;
@@ -357,6 +368,7 @@ s16 ovl_mode_sel_entry(GameState *state) {
     g_Setup->noRecords = 0;
 #ifdef PORT
     g_Setup->trickContest = 0;
+    cup = -1;
     if (port_extra_clothes()) { /* cb2.ini */
         g_Setup->extraClothes = 1;
     }
@@ -453,7 +465,17 @@ s16 ovl_mode_sel_entry(GameState *state) {
             item = MainMenu_Input(item);
             if (item & 0x8000) {
 #ifdef PORT
-                if ((item & 0xF) == 0 && (item & 0x30)) { /* the competition: for time or for trick points */
+                if ((item & 0xF) == 0 && (item & COMP_CUPS)) {
+                    if (cup < 0) {
+                        cup = _cups_run(ot);
+                        if (cup < 0) {
+                            item &= 0xFF;
+                            continue;
+                        }
+                    }
+                    g_Setup->trickContest = port_cup_start(cup);
+                    g_Setup->stages = 5;
+                } else if ((item & 0xF) == 0 && (item & 0x30)) { /* the competition: for time or for trick points */
                     g_Setup->trickContest = (item & COMP_TRICK) != 0; /* the bit stays: after an auto save this is
                                                                         passed again */
                 }
@@ -512,7 +534,11 @@ s16 ovl_mode_sel_entry(GameState *state) {
         r = 3;
     } else {
         MainMenu_SetMode(item & 0xF, (item & 0x30) >> 4);
+#ifdef PORT
+        if (g_Setup->mode == 0 && g_Setup->stage == 0 && cup < 0) {
+#else
         if (g_Setup->mode == 0 && g_Setup->stage == 0) {
+#endif
             Movie_PlayNumber(1); /* a new competition */
         } else {
             Image_LoadAt(image, 0x300, 0x1FF, 0x360, 0);
@@ -526,6 +552,11 @@ s16 ovl_mode_sel_entry(GameState *state) {
         }
         if (g_Setup->mode == 0) {
             r = g_Setup->stage != 0 ? 6 : 3;
+#ifdef PORT
+            if (cup >= 0) {
+                r = 6;
+            }
+#endif
         }
     }
     DrawSync(0);
@@ -557,7 +588,11 @@ s16 MainMenu_Input(s16 state) {
     if (press & 0x840) {
         state |= state == 0 || state == 1 || state == 3 ? 0x10 : 0x8000;
         if (state & 0x8000) {
+#ifdef PORT /* (a cup is as it is) */
+            if ((state & 0x9F) == 0x10) {
+#else
             if ((state & 0x1F) == 0x10) {
+#endif
                 if (g_Setup->hardWon != 0 && (held & 4)) {
                     g_Setup->hardMode = 1;
                     g_Setup->stages = 10;
@@ -592,7 +627,14 @@ s16 MainMenu_Input(s16 state) {
     } else if (press & 0x5000) {
 #ifdef PORT
         if ((state & 0xF) == 0 && (state & 0x30)) { /* the competition: the other row */
-            state ^= COMP_TRICK;
+            static const u8 rows[3] = {0, COMP_TRICK, COMP_CUPS};
+            s32 row = state & COMP_CUPS ? 2 : state & COMP_TRICK ? 1 : 0;
+
+            row = (row + (press & 0x1000 ? 2 : 1)) % 3;
+            state = (state & ~(COMP_TRICK | COMP_CUPS)) | rows[row];
+            if (row == 2) { /* it has no LOAD */
+                state = (state & ~0x30) | 0x10;
+            }
             Sound_PlayEffect(3, 0x7F);
         }
 #endif
@@ -608,6 +650,9 @@ s16 MainMenu_Input(s16 state) {
     } else {
 #ifdef PORT /* the competition's row stays */
 #define KEEP 0x4F
+        if (state & COMP_CUPS) { /* one word in its row */
+            press &= ~0xA000;
+        }
 #else
 #define KEEP 0xF
 #endif
@@ -988,24 +1033,23 @@ static void *_word_item(DrawTable *ot, void *p, const ModePic *t, s32 item, s32 
    NEW and LOAD (t: the name, NEW, LOAD) */
 #define COMP_NEW 0x49  /* where NEW and LOAD begin, both 7/8 of their size */
 #define COMP_LOAD 0x70
-#define COMP_UP 0x16    /* the row of TIME higher, */
-#define COMP_DOWN 2     /* TRICK a little lower */
+static const s8 s_comp_rows[3] = {-0x1C, -0xA, 8}; /* TIME, TRICK, CUPS */
 static void *_competition_rows(DrawTable *ot, void *p, const ModePic *t, s32 state) {
     s32 on = (state & 0xF) == 0;
     s32 open = on && (state & 0x30);
-    s32 row = (state & COMP_TRICK) != 0;
+    s32 row = state & COMP_CUPS ? 2 : (state & COMP_TRICK) != 0;
     s32 was = g_CompetitionLast;
     s32 i, n, bit, grow, lit, dy;
     ModePic c;
 
     _menu_words();
-    if (((was ^ state) & COMP_TRICK) && (was & 0x30)) { /* another row: as if from the other word, so it jumps */
-        was = (was & ~0x70) | ((state & 0x30) ^ 0x30);
+    if (((was ^ state) & (COMP_TRICK | COMP_CUPS)) && (was & 0x30)) { /* another row: as if from the other word, so it jumps */
+        was = (was & ~0xF0) | ((state & 0x30) ^ 0x30);
     }
     grow = _jump_item(on, (g_CompetitionLast & 0xF) == 0, &g_CompetitionStep);
     p = _pic(ot, p, &t[0], 0, 0, grow, on ? 0x7F : _dark(state), !on, !on ? 13 : 10);
-    for (n = 0; n < 2; n++) { /* TIME, TRICK */
-        dy = n == 0 ? -COMP_UP : COMP_DOWN;
+    for (n = 0; n < 3; n++) { /* TIME, TRICK, CUPS */
+        dy = s_comp_rows[n];
         c.deep = 0, c.abr = 0, c.px = MENU_WORDS_X, c.py = MENU_WORDS_Y & 0x100, c.cx = MENU_WORDS_X, c.cy = MENU_WORDS_CLUT_Y;
         c.u0 = 0, c.u1 = MENU_WORD_W - 1;
         c.v0 = (MENU_WORDS_Y & 0xFF) + n * MENU_WORD_H, c.v1 = c.v0 + MENU_WORD_H - 1;
@@ -1016,7 +1060,7 @@ static void *_competition_rows(DrawTable *ot, void *p, const ModePic *t, s32 sta
         } else {
             p = _pic(ot, p, &c, 0, 0, 0, _dark(state), 1, 12);
         }
-        for (i = 0; i < 2; i++) {
+        for (i = 0; i < 2 && n < 2; i++) {
             bit = 0x10 << i;
             c = t[1 + i];
             c.x0 = i ? COMP_LOAD : COMP_NEW, c.x1 = c.x0 + (t[1 + i].x1 - t[1 + i].x0) * 7 / 8;
@@ -1331,6 +1375,7 @@ INCLUDE_ASM(OVL_ASM_DIR, MainMenu_LoadTimAt);
 #ifdef PORT
 void port_card_clear(void); /* port/memcard.c */
 
+#define OPT_EFFECTS 7 /* the colours won with the cups */
 #define OPT_CLEAR 4 /* the PC's second option, in the place of saving without asking */
 
 /* The box of the memory card's messages (SaveCard_Update), open */
@@ -1400,6 +1445,10 @@ static s32 _clear_card(DrawTable *ot) {
     }
     return 1;
 }
+#endif
+
+#ifdef PORT
+#include "ovl/cups_menu.h"
 #endif
 
 #ifdef NON_MATCHING
@@ -1475,6 +1524,9 @@ s16 Options_Run(DrawTable *ot) {
             RecordsMenu_Run(ot);
             break;
 #ifdef PORT
+        case OPT_EFFECTS:
+            _effects_run(ot);
+            break;
         case OPT_CLEAR:
             if (_clear_card(ot)) {
                 g_OptionsOpen = 0;
@@ -1517,7 +1569,8 @@ void *Options_Draw(DrawTable *ot, void *p, s16 sel) {
 #endif
     p = Options_DrawRecords(ot, p, sel);
 #ifdef PORT
-    p = _option_words(ot, p, "CLEAR MEMORY CARD", 0x26, 0x92, sel == OPT_CLEAR);
+    p = _option_words(ot, p, "EFFECTS", 0x26, 0x92, sel == OPT_EFFECTS);
+    p = _option_words(ot, p, "CLEAR MEMORY CARD", 0x26, 0xB2, sel == OPT_CLEAR);
 #else
     p = Menu_DrawTopPicture(ot, p, sel);
 #endif
@@ -1606,13 +1659,19 @@ s16 Options_Input(s16 sel) {
         Sound_PlayEffect(4, 0x7F);
         return sel | 0x8000;
     }
-#ifdef PORT /* two below each other */
+#ifdef PORT /* below each other */
     if (press & 0x30) {
         Sound_PlayEffect(5, 0x7F);
         return sel | 0x4000;
     }
     if (press & 0x5000) {
-        n = sel == 2 ? OPT_CLEAR : 2;
+        static const u8 order[] = {2, OPT_EFFECTS, OPT_CLEAR};
+        s32 all = sizeof(order), at = 0;
+
+        while (at < all - 1 && order[at] != sel) {
+            at++;
+        }
+        n = order[(at + (press & 0x1000 ? all - 1 : 1)) % all];
         Sound_PlayEffect(0, 0x7F);
     }
     return n;

@@ -70,6 +70,7 @@ extern void Camera_SetView();
 #include "ovl/shared/race_calls.inc"
 
 #ifdef PORT
+extern void port_weather_cup(s32 contest); /* port/weather.c: a cup's weather goes before the settings */
 extern void port_weather_start(s32 course); /* port/weather.c */
 #if defined(OVL_BP) || defined(OVL_HP) || defined(OVL_OMT) || defined(OVL_SBC1) || defined(OVL_TM)
 #define WEATHER_COURSE -1
@@ -89,6 +90,7 @@ s32 Race_Run(u8 *f, s32 n) {
     Rider *r;
 
 #ifdef PORT
+    port_weather_cup(g_SetupBlock.trickContest);
     port_weather_start(WEATHER_COURSE); /* a retry and the replay keep it */
 #endif
     SetDispMask(1);

@@ -3,6 +3,8 @@
  * under its CUSTOM, and the races (Course_Load and the like) ask for their pictures. */
 #include "runtime.h"
 #include "board_file.h"
+#include "prize_boards.h"
+#include "cups.h"
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,7 +12,7 @@
 void gpu_load(int x, int y, int w, int h, const u16 *p); /* gpu.c */
 void gpu_store(int x, int y, int w, int h, u16 *p);
 
-enum { MAX_BOARDS = 200 };
+enum { MAX_BOARDS = 200, PRIZE = 0xFFFD }; /* PRIZE: how a won board's name begins, after all others */
 static struct {
     int style;
     wchar_t name[MAX_PATH]; /* of the file */
@@ -32,6 +34,8 @@ static int in_order(const void *a, const void *b)
 static int load(int n, Board *b)
 {
     wchar_t path[MAX_PATH + 16];
+    if (boards[n].name[0] == PRIZE) /* no file: drawn here */
+        return prize_board(boards[n].name[1] - 'A', b);
     _snwprintf(path, MAX_PATH + 16, BOARD_FOLDER L"\\%ls", boards[n].name);
     path[MAX_PATH + 15] = 0;
     return board_read(b, path);
@@ -83,6 +87,12 @@ s32 port_own_boards_find(void)
         } while (count < MAX_BOARDS && FindNextFileW(h, &d));
         FindClose(h);
     }
+    for (int i = 0; i < PRIZE_BOARDS && count < MAX_BOARDS; i++)
+        if (port_cup_prizes()) {
+            swprintf(boards[count].name, MAX_PATH, L"%lc%lc", (wint_t)PRIZE, (wint_t)('A' + i));
+            if (load(count, &b))
+                boards[count++].style = b.style;
+        }
     qsort(boards, (size_t)count, sizeof boards[0], in_order);
     for (int s = 0, i = 0; s < 3; s++) {
         first_of[s] = i;

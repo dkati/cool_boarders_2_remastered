@@ -167,7 +167,9 @@ LINE(O draw_ps(P p) {
             }
             flake *= saturate(1.3 - r);
             c = lerp(float3(0.58, 0.66, 0.84), 1, saturate(lum * 1.5 - 0.15));
-            c = min(lerp(c, 1, flake) * light.rgb, 1);
+            float3 dye = p.col.rgb / max(max(p.col.r, max(p.col.g, p.col.b)), 0.01); /* white, or the prize's colour, */
+            float strong = 1 - min(dye.r, min(dye.g, dye.b));                         /* which glows a little in the dark */
+            c = min(lerp(c, 1, flake) * dye * lerp(light.rgb, 1, 0.5 * strong), 1);
             soft = saturate(m * 0.9 + flake) * (0.25 + 0.75 * life);
         } else if (flags & 256) {   /* a shadow: blurred, dark in the middle and nothing at the edge */
             float r = length((at - 0.5) * 2);

@@ -130,6 +130,43 @@ static u32 *_file_part(u32 *file, s32 n) {
 #endif
 
 #ifdef NON_MATCHING
+#ifdef PORT
+s32 port_cup_of(s32 contest); /* port/cups.c */
+s32 port_cup_course(s32 contest, s32 n);
+s32 port_cup_win(s32 cup);
+char *port_cup_line(s32 cup);
+extern char g_TextNiceShredding[];
+
+/* After a cup, won or not */
+static void _cup_prize(DrawTable *ot) {
+    static char *const all[] = {"YOU HAVE ALL FOUR CUPS", "ICE CLOTHES FOR EVERY RIDER", "A NEON BOARD", "COLOURED SPRAY AND TRACKS",
+                                "SEE OPTIONS  EFFECTS"};
+    s32 cup = port_cup_of(g_Setup->trickContest), i, k, won, skip;
+
+    if (g_Setup->place != 0) {
+        return;
+    }
+    won = port_cup_win(cup);
+    for (i = 0, skip = 0; i < 90 && !skip; i++) {
+        u_long *org = (u_long *)&ot[GsGetActiveBuff()].org[1];
+
+        g_NextPrim = SmallText_Draw(org, g_NextPrim, g_TextNiceShredding, 0x3C, 0x60);
+        g_NextPrim = SmallText_Draw(org, g_NextPrim, port_cup_line(cup), 0x3C, 0x78);
+        End_FinishFrame(ot, 0);
+        skip = i > 20 && (g_Pad1Pressed & 0x840);
+    }
+    for (i = 0, skip = 0; i < 200 && won == 2 && !skip; i++) { /* the last of the four */
+        u_long *org = (u_long *)&ot[GsGetActiveBuff()].org[1];
+
+        for (k = 0; k < 5; k++) {
+            g_NextPrim = SmallText_Draw(org, g_NextPrim, all[k], 0x30, 0x40 + k * 0x14 + (k ? 8 : 0) + (k == 4 ? 8 : 0));
+        }
+        End_FinishFrame(ot, 0);
+        skip = i > 40 && (g_Pad1Pressed & 0x840);
+    }
+}
+#endif
+
 /* state: file the scene, files[0] pictures of the boards and clothes, files[1] to [3]
    the riders, files[4], files[5] sounds. Returns the next part of the game */
 s32 ovl_ending_entry(GameState *state) {
@@ -208,8 +245,17 @@ s32 ovl_ending_entry(GameState *state) {
     if (g_Setup->place < 3) {
         End_ShowAwards(ot, scene, rider);
     }
+#ifdef PORT
+    if (port_cup_of(g_Setup->trickContest) >= 0) { /* a cup: no film */
+        _cup_prize(ot);
+    } else
+#endif
     Movie_PlayNumber(2);
+#ifdef PORT
+    if (g_Setup->place < 3 && port_cup_of(g_Setup->trickContest) < 0) {
+#else
     if (g_Setup->place < 3) {
+#endif
         End_ShowPrize(ot);
     }
     /* the competition is over: a new one starts from nothing */
@@ -968,7 +1014,7 @@ void *EndList_DrawStage(DrawTable *ot, void *p, s32 x, s32 y, s32 n, s32 place) 
     static const EndPic final = {0x3A0, 0x1CC, 0x70, 0x38, -0x88, -0x78, 0x30, 0x10};
     static const EndPic rank = {0x310, 0x1CC, 0, 0x28, 0x64, -0x78, 0x18, 0x10};
     static const EndPic none = {0x320, 0x1CC, 0xC0, 0x48, 0x54, -0x78, 0x30, 0x10};
-    s32 last = g_Setup->stages == 9 ? 8 : 9;
+    s32 last = g_Setup->stages - 1;
     s32 row = y + n * 0x30;
     SPRT *s;
     DR_TPAGE *d;
@@ -994,6 +1040,14 @@ void *EndList_DrawStage(DrawTable *ot, void *p, s32 x, s32 y, s32 n, s32 place) 
         addPrim(&ot->org[3], d);
         p = d + 1;
     }
+#ifdef PORT
+    if (port_cup_of(g_Setup->trickContest) >= 0) { /* a cup: its own courses */
+        EndPic own = name[port_cup_course(g_Setup->trickContest, n)];
+
+        own.y = name[n].y;
+        p = _end_pic(ot, p, &own, x, y, 0, 0, 3);
+    } else
+#endif
     p = _end_pic(ot, p, &name[n], x, y, 0, 0, 3);
     if (place != -1) {
         return _end_pic(ot, p, &rank, x, row, place * rank.w, 0, 3);

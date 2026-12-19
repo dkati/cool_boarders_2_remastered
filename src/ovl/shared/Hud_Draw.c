@@ -69,9 +69,37 @@ extern void Hud_DrawPoints(DrawTable *w, s32 x, s32 y, s32 val, s32 mode);
 extern u32 *JumpPoints_Draw(u32 *ot, u32 *p, s32 val, s32 *cnt, s32 hold);
 extern RiderStart g_Racers[8];
 
+extern s32 g_RaceClock;
+extern s32 port_cup_of(s32 contest); /* port/cups.c */
+extern s32 port_cup_total(s32 course, s32 tricks, s32 time, s32 falls);
+extern s32 port_cup_goal(s32 course);
+
+/* What rider n has so far. In a cup the total with the time he would have by now at the course's own speed: at the finish
+   it is right */
+static s32 Hud_ContestPoints(s32 n) {
+    s32 points = g_Contest->e[n].points, i, time, goal;
+    RiderStart *w;
+
+    if (port_cup_of(g_SetupBlock.trickContest) < 0) {
+        return points;
+    }
+    for (i = 0; i < 7 && g_Racers[i].who != n; i++) {
+    }
+    w = &g_Racers[i];
+    goal = port_cup_goal(g_Race->course);
+    if (w->time > 0) {
+        time = w->time * 33 - g_Contest->e[n].sum;
+    } else {
+        time = (g_RaceClock > 0 ? g_RaceClock * 33 : 0) - g_Contest->e[n].sum; /* sum: how long after the first he starts */
+        time = time < 0 ? 0 : time;
+        time += w->end > 0 ? goal - (s32)((float)goal * w->piece / w->end) : goal;
+    }
+    return port_cup_total(g_Race->course, points, time, g_ContestFalls[n]);
+}
+
 /* A trick contest: whether rider a is before rider b by points, the same by who is ahead on the slope */
 static s32 Hud_ContestBefore(s32 a, s32 b) {
-    s32 pa = g_Contest->e[a].points, pb = g_Contest->e[b].points, i, at[2] = {0, 0};
+    s32 pa = Hud_ContestPoints(a), pb = Hud_ContestPoints(b), i, at[2] = {0, 0};
 
     if (pa != pb) {
         return pa > pb;

@@ -8,6 +8,7 @@
 #include "runtime.h"
 #include "big_buffer.h"
 #include "weather.h"
+#include "cups.h"
 #include <math.h>
 #include <string.h>
 #include <time.h>
@@ -75,6 +76,9 @@ static void make_flakes(void)
         views[i].outside = -1; /* not known yet */
 }
 
+static s32 cup = -1;
+void port_weather_cup(s32 contest) { cup = port_cup_of(contest); } /* before port_weather_start */
+
 /* A race on this course begins; -1: what comes now has no weather */
 void port_weather_start(s32 course)
 {
@@ -83,7 +87,8 @@ void port_weather_start(s32 course)
     if (course < 0 || course >= COURSES_WITH_WEATHER)
         return;
     where = course;
-    weather = opt_weather[course];
+    static const u8 of_cups[CUPS][2] = {{WEATHER_SUNNY, TIME_DAY}, {WEATHER_SUNNY, TIME_NIGHT}, {WEATHER_LIGHT_SNOW, TIME_NIGHT}, {WEATHER_RAIN, TIME_DAY}};
+    weather = cup >= 0 ? of_cups[cup][0] : opt_weather[course];
     if (seed == 1)
         seed = (u32)time(NULL) * 2654435761u | 2;
     make_flakes();
@@ -92,7 +97,7 @@ void port_weather_start(s32 course)
             weather = WEATHER_SUNNY + (s32)(any() >> 4) % 4;
         while (weather == last);
     last = weather;
-    hour = opt_time[course];
+    hour = cup >= 0 ? of_cups[cup][1] : opt_time[course];
     if (hour == TIME_RANDOM)
         do
             hour = TIME_DAY + (s32)(any() >> 4) % 3;
