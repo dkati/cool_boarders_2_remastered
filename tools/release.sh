@@ -1,5 +1,5 @@
 #!/bin/sh
-# make release: an internal release in the folder release/ (made if it is not there): the two programs, the read-me, an
+# make release: an internal release in the folder release/ (made if it is not there): the three programs, the read-me, an
 # empty original_rom/ for the discs and the HD pictures of textures/ (not textures/dump, which the game never reads).
 # The game makes saves/, the workshop boards/ and clothes/ by themselves. Whatever else is in release/ (saves, cb2.ini,
 # discs that you put there to try it) is left alone; disc images are never copied in.
@@ -10,7 +10,7 @@ BIN=${CB2_GCC_DIR:-$HOME/.local/share/winlibs-gcc-16.2.0}/mingw64/bin
 version=$(tr -d ' \r\n' < VERSION)
 D=release
 mkdir -p "$D/original_rom"
-for exe in port/cb2.exe editor/cb2workshop.exe; do # what only a debugger reads is most of it
+for exe in port/cb2.exe editor/cb2workshop.exe picker/cb2pick.exe; do # what only a debugger reads is most of it
     name=${exe#*/}
     "$BIN/strip.exe" -g "build/$exe" -o "$D/$name" || { echo "$D/$name is running: close it and try again"; exit 1; }
 done

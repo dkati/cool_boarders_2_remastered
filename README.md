@@ -177,6 +177,8 @@ controller. The window's title says who has what. Select puts the two views side
 explains all tricks and how to unlock everything. Click a trick there to see a rider do it. Restart the game after
 changing settings. For your own music choose **My playlist** under **Settings**, **Music and voices**. Your boards are in the folder `boards` (**File**, **Open boards folder**) and under CUSTOM in the game's board choice, each in its own style.
 
+`cb2pick.exe` shows the ten courses. Click one, and the game starts a free ride on it at once, with your saved rider and board, also on a course not yet won.
+
 </details>
 
 <a name="killing-session"></a>

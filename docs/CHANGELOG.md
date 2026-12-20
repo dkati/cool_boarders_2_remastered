@@ -2,6 +2,11 @@
 
 What is new in the game and the workshop, newest first. 🟡 = made and tested by scripts, but not yet played by a person.
 
+## Play any course 🟡
+
+- **`cb2pick.exe`:** click one of the ten courses, and the game starts a free ride on it at once, with your saved rider and board. All courses are open in that run; nothing of it is saved.
+- The same without it: `cb2.exe --course N`, N from 0 to 9.
+
 ## Challenges and ten new boards 🟡
 
 Three goals on each of the ten courses, in free style alone: one easy, one medium, one hard.

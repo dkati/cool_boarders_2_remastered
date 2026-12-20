@@ -493,6 +493,11 @@ int main(int argc, char **argv)
     AddVectoredExceptionHandler(1, on_guest_jump);
     map_memory();
     alloc_host_stack(); /* before disc_start: the file dialog loads many DLLs */
+    extern int port_course_picked; /* platform.c: cb2pick.exe */
+    if (argc > 2 && !strcmp(argv[1], "--course")) {
+        port_course_picked = atoi(argv[2]);
+        argc -= 2, argv += 2;
+    }
     if (!disc_start(argc > 1 ? argv[1] : NULL))
         return 1;
     run_on_host_stack(game_main_thunk);

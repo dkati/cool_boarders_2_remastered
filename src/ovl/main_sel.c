@@ -125,6 +125,7 @@ void port_rival_dress(s32 rival, s32 jacket, s32 trousers); /* each 0 to 3 */
 void port_guest_dress(s32 who, s32 jacket); /* port/rival_guests.h: 4 to 6; jacket of Boss: 0 his skin, 1 the skeleton of the competition */
 
 int port_unlock_all(void); /* cb2.ini: all riders and boards */
+int port_picked_course(int take); /* port/platform.c: cb2pick.exe */
 
 static s32 g_RivalsThere;   /* the disc has their files */
 static u8 *g_RivalModel;    /* the one shown */
@@ -388,6 +389,11 @@ s16 ovl_main_sel_entry(GameState *state) {
         }
         g_NextPrim = (u32 *)p;
         RaceMenu_EndFrame(ot);
+#ifdef PORT
+        if (port_picked_course(3) >= 0) { /* cb2pick.exe: START at once (port/platform.c) */
+            item = 0x8000 | 4;
+        } else
+#endif
         item = RaceMenu_Input(item, &ask);
         if (last != (item & 0xF) && ask == 0) {
             Sound_PlayEffect(0, 0x7F, 0);
@@ -2599,6 +2605,11 @@ void CourseSelect_Load(u32 *file) {
     case 4:
         n = 10;
         g_CoursesOpen = g_Setup->mirrorMode ? g_Setup->mirrorCoursesOpen : g_Setup->coursesOpen;
+#ifdef PORT
+        if (port_picked_course(2) > 0) { /* cb2pick.exe: all ten, only in this run */
+            g_CoursesOpen = 10;
+        }
+#endif
         g_FirstCourse = 0;
         break;
     case 5: /* big air */

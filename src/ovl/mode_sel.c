@@ -35,6 +35,9 @@ extern void *LoadScreen_ShowRandom(void);
 extern void AutoSave_Stop(void);
 extern void Link_Close();
 extern s32 State_GoRaceMenu(GameState *state, s16 arg1);
+#ifdef PORT
+extern int port_picked_course(int take); /* port/platform.c: cb2pick.exe */
+#endif
 extern s32 State_GoBoardEditor(GameState *state);
 s32 State_GoInit(GameState *state, s32 arg1);
 extern s32 State_GoRace(GameState *state, s32 arg1);
@@ -415,6 +418,12 @@ s16 ovl_mode_sel_entry(GameState *state) {
             }
             g_NextPrim = Title_DrawPressButton(ot, Title_DrawBackground(ot, g_NextPrim));
             MainMenu_EndFrame(ot);
+#ifdef PORT
+            if (port_picked_course(0) >= 0) { /* cb2pick.exe: no title */
+                g_LinkMyTitleState = 1;
+                break;
+            }
+#endif
             if (!_linked() && ++i >= 601) {
                 how = -1;
                 break;
@@ -462,6 +471,11 @@ s16 ovl_mode_sel_entry(GameState *state) {
             if (card > 0) {
                 continue;
             }
+#ifdef PORT
+            if (port_picked_course(0) >= 0 && card == 0) { /* cb2pick.exe: free style (port/platform.c) */
+                item = 0x8000 | 0x10 | 3;
+            } else
+#endif
             item = MainMenu_Input(item);
             if (item & 0x8000) {
 #ifdef PORT
@@ -534,6 +548,11 @@ s16 ovl_mode_sel_entry(GameState *state) {
         r = 3;
     } else {
         MainMenu_SetMode(item & 0xF, (item & 0x30) >> 4);
+#ifdef PORT
+        if (port_picked_course(0) >= 0 && g_Setup->mode == 2) {
+            g_Setup->course = port_picked_course(1);
+        }
+#endif
 #ifdef PORT
         if (g_Setup->mode == 0 && g_Setup->stage == 0 && cup < 0) {
 #else

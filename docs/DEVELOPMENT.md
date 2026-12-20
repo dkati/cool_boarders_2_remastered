@@ -68,6 +68,7 @@ make
 | `port/` | The PC side: Windows, graphics, sound, discs, and the new features |
 | `port/generated/` | Generated C: function addresses and variable sizes ([below](#the-generated-code)) |
 | `editor/` | The workshop (`cb2workshop.exe`): boards, clothes, settings, controls, guide |
+| `picker/` | `cb2pick.exe`: starts `cb2.exe --course N`, a free ride on that course (`port_picked_course` in port/platform.c) |
 | `tools/` | Build scripts, the recompiler (`tools/recomp/`), tests (`tools/port/`), the HD picture tool (`tools/hd/`), release scripts, decompilation helpers |
 | `asm/`, `assets/`, `build/` | Made by the build and by splat. Not in git |
 | `release/` | What `make release` makes, ready to play. Not in git |

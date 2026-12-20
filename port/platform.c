@@ -372,6 +372,30 @@ int port_test_ending(void)
     return done = 1;
 }
 
+/* cb2.exe --course N (cb2pick.exe): a free ride on course N at once, with the saved rider and board. All ten courses
+   stay open until the game ends; nothing of that is saved.
+   ask 0: is it still to go (the main menu goes to free style), 1: the same, and the main menu has gone (it gives the
+   course), 2: are all courses open, 3: does the race menu start the ride now (once) */
+int port_course_picked = -1;
+int port_picked_course(int ask)
+{
+    static int menu, started;
+    if (port_course_picked < 0 || port_course_picked > 9)
+        return -1;
+    if (ask == 2)
+        return 1;
+    if (ask == 3) {
+        if (started || !menu)
+            return -1;
+        started = 1;
+        return port_course_picked;
+    }
+    if (menu)
+        return -1;
+    menu = ask;
+    return port_course_picked;
+}
+
 /* CB2_POKE=frame:addr=value,... writes a word into the game's memory (tests) */
 static void poke_script(unsigned frames)
 {

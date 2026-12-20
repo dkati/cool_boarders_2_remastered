@@ -17,6 +17,7 @@ echo "PS1 files that are like the disc's: $n of 15"
 step game "^built" sh port/build.sh
 step game_clang "^built" sh port/build.sh clang
 step workshop "^built" sh editor/build.sh
+step picker "^built" sh picker/build.sh
 found=$(python tools/check_args.py; python tools/check_returns.py)
 [ -z "$found" ] || { echo "$found"; bad=1; }
 python tools/port/ptrcheck.py | tail -1
