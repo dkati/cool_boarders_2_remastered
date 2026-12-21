@@ -16,6 +16,7 @@
 #include "big_buffer.h"
 #include "controller.h"
 #include "controls.h"
+#include "update.h"
 #include <stdio.h>
 void rt_dump_ram(FILE *f);
 #include <stdio.h>
@@ -49,6 +50,7 @@ static HWND wnd;
 extern int port_extra_width; /* libgte.c */
 extern volatile int sound_silent; /* sound.c */
 volatile int state_wanted; /* state.c: 1 save, 2 load */
+extern int opt_check_updates; /* settings.c */
 static int direct3d; /* the picture goes through video.c, else through GDI */
 static u32 *pixels; /* 640 x 480 */
 static int pic_w = 320, pic_h = 240;
@@ -314,6 +316,8 @@ void plat_init(void)
     direct3d = video_start(wnd, 0);
     port_extra_width = direct3d ? 128 : 0;
     full_screen(opt_fullscreen);
+    if (opt_check_updates && (!getenv("CB2_FRAMES") || getenv("CB2_UPDATE")))
+        update_look();
 }
 
 static void save_bmp(const char *path, const u32 *pixels, int pic_w, int pic_h)
@@ -572,6 +576,16 @@ void plat_frame(void)
         } else if (!skipping && !pass) {
             InvalidateRect(wnd, NULL, FALSE);
             UpdateWindow(wnd);
+        }
+        if (update_found() && !skipping) { /* on the title screen and in the main menu, not in a race */
+            const OverlayInfo *o = rt_current_overlay();
+            if (o && !strcmp(o->name, "mode_sel")) {
+                standing++;
+                sound_silent = 1;
+                update_ask(wnd);
+                standing--;
+                QueryPerformanceCounter(&next);
+            }
         }
         read_keys();
     } else {

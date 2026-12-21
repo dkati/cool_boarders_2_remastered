@@ -106,6 +106,8 @@ static const struct { const char *name; int group; const wchar_t *text, *choices
     {"skip_intro", START, L"Skip the opening video", NULL, L"The snowboard video before the title screen"},
     {"skip_sony_presents", START, L"Skip \"Sony Computer Entertainment presents\"", NULL, L"The first words on the screen when the game starts"},
     {"skip_uep_systems", START, L"Skip the UEP Systems logo", NULL, L"The logo of the team that made the game"},
+    {"check_updates", START, L"Tell me about new versions", NULL,
+     L"The game looks on GitHub for a newer version when it starts, and asks before it opens the page"},
 };
 /* These depend on which discs are there. What plays in the menus and in races: for the player the playlist is one of the choices, in cb2.ini it is a setting
  * of its own that goes before the other */

@@ -89,6 +89,7 @@ The main files of `port/`:
 | `prize_boards.c` | The boards that are won, drawn in code |
 | `hd_pictures.c` | HD versions of the game's pictures from the folder `textures` |
 | `version.c` | The versions at the bottom left of the main menu: the game's from `VERSION`, the pictures' from `textures/version.txt`, which `make release` writes |
+| `update.c` | Looks for a newer release on GitHub when the game starts, and asks. The tag of a release has to be its version (`1.2.0`), and `VERSION` the same. To see the question: `CB2_UPDATE=9.9.9` |
 | `sound.c`, `music.c` | Voices, CD music and movie sound; the player's playlist |
 | `discs.c`, `disc.c`, `cdrom.c` | Finding the discs and reading them |
 | `settings.c` | `cb2.ini`, shared with the workshop |

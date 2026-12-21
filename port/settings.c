@@ -81,6 +81,7 @@ int port_snow_spray(void) { return opt_snow_spray; }        /* for src/ovl/share
 int opt_weather[10], opt_time[10];                          /* weather.c: for each course, 0 = at random */
 int skip_loading = 1;                                       /* cdrom.c: 1 = do not wait for the drive */
 int opt_music_volume = 15, opt_voice_volume = 15, opt_effect_volume = 15; /* player_name.c: 5 percent each, so 75 % */
+int opt_check_updates = 1;                                  /* update.c: look for a newer release when the game starts */
 static int skip_intro = 1, skip_uep_systems = 1, skip_sony_presents = 1, unlock_all, unlock_gold, trick_names, extra_clothes = 1;
 int port_extra_clothes(void) { return extra_clothes; }       /* for src/ovl/init.c and mode_sel.c */
 int port_trick_names(void) { return trick_names; }           /* for src/ovl/shared/Race_SetUp.c and Race_SetUp__sbc2.c */
@@ -137,6 +138,7 @@ Setting settings[] = {
     {"skip_intro", &skip_intro, yes_no, 0, 0},
     {"skip_uep_systems", &skip_uep_systems, yes_no, 0, 0},
     {"skip_sony_presents", &skip_sony_presents, yes_no, 0, 0},
+    {"check_updates", &opt_check_updates, yes_no, 0, 0},
     {"music_volume", &opt_music_volume, volume_steps, 0, 0},
     {"voice_volume", &opt_voice_volume, volume_steps, 0, 0},
     {"effect_volume", &opt_effect_volume, volume_steps, 0, 0},

@@ -2,6 +2,12 @@
 
 What is new in the game and the workshop, newest first. 🟡 = made and tested by scripts, but not yet played by a person.
 
+## Version and updates 🟡
+
+- **The version** is at the bottom left of the main menu, and that of the HD textures when you use them.
+- **New versions:** when the game starts it looks on GitHub for a newer release. If there is one, it asks whether to open the download page. It installs nothing, and without internet nothing happens.
+- **Switch:** workshop, **Settings**, **Starting up**, **Tell me about new versions**. In `cb2.ini`: `check_updates`.
+
 ## Play any course 🟡
 
 - **`cb2pick.exe`:** click one of the ten courses, and the game starts a free ride on it at once, with your saved rider and board. All courses are open in that run; nothing of it is saved.
