@@ -185,6 +185,8 @@ static s32 _linked(void) {
    put where the menu's pictures leave room, under each other, in the palette that all those words share */
 #define COMP_TRICK 0x40
 #define COMP_CUPS 0x80 /* the row of the cups (cups_menu.h) */
+#define COMP_ENDLESS 0xC0 /* in the same row, on the right: port/endless.c */
+#include "../port/endless.h"
 static s32 _cups_run(DrawTable *ot);
 s32 port_cup_start(s32 cup);
 #define MENU_WORDS_X 0x380 /* where they are put */
@@ -193,6 +195,8 @@ s32 port_cup_start(s32 cup);
 #define MENU_WORD_H 20
 #define MENU_WORDS 3
 #define MENU_WORDS_CLUT_Y (MENU_WORDS_Y + MENU_WORDS * MENU_WORD_H) /* their own colours, at MENU_WORDS_X under them: */
+#define ENDLESS_W 80 /* ENDLESS is wider: a picture of its own under the colours, so that the HD pictures of the others stay */
+#define ENDLESS_Y (MENU_WORDS_CLUT_Y + 3)
 #define MENU_WORDS_CLUT_X 0x310 /* those of the yellow words, made blue */
 #define MENU_WORDS_CLUT_Y0 0x1C8
 typedef struct {
@@ -208,120 +212,132 @@ typedef struct {
     u8 from, y0, y1, x0, x1; /* rows and columns of the word, both ends in */
     s8 dy;                   /* moved down by */
     u8 up;                   /* turned upside down, in the colours of the top half */
+    s8 dx;                   /* moved to the right by */
 } MenuLetterPiece;
 static const MenuLetterPiece s_pieces[] = {
-    {0, 0, 4, 58, 70, 0, 0}, {0, 5, 16, 61, 68, 0, 0}, /* 0, 1: T */
-    {2, 0, 16, 0, 7, 0, 0},                           /* 2: I, the 1 */
-    {1, 0, 16, 0, 15, 0, 0},                          /* 3: M */
-    {0, 0, 16, 42, 51, 0, 0},                         /* 4: E */
-    {1, 0, 16, 53, 64, 0, 0},                         /* 5: R */
-    {0, 0, 16, 0, 12, 0, 0},                          /* 6: C */
-    {1, 0, 16, 53, 58, 0, 0}, {1, 9, 16, 57, 64, 0, 0}, {1, 9, 16, 57, 64, -9, 1}, /* 7, 8, 9: K */
-    {0, 5, 16, 11, 21, 0, 0}, {0, 5, 7, 11, 21, -3, 0}, {0, 5, 6, 11, 21, -5, 0}, /* 10, 11, 12: U, the O without its top */
-    {2, 0, 16, 8, 19, 0, 0},                          /* 13: P */
-    {1, 0, 16, 27, 34, 0, 0},                         /* 14: S */
+    {0, 0, 4, 58, 70, 0, 0, 0}, {0, 5, 16, 61, 68, 0, 0, 0}, /* 0, 1: T */
+    {2, 0, 16, 0, 7, 0, 0, 0},                           /* 2: I, the 1 */
+    {1, 0, 16, 0, 15, 0, 0, 0},                          /* 3: M */
+    {0, 0, 16, 42, 51, 0, 0, 0},                         /* 4: E */
+    {1, 0, 16, 53, 64, 0, 0, 0},                         /* 5: R */
+    {0, 0, 16, 0, 12, 0, 0, 0},                          /* 6: C */
+    {1, 0, 16, 53, 58, 0, 0, 0}, {1, 9, 16, 57, 64, 0, 0, 0}, {1, 9, 16, 57, 64, -9, 1, 0}, /* 7, 8, 9: K */
+    {0, 5, 16, 11, 21, 0, 0, 0}, {0, 5, 7, 11, 21, -3, 0, 0}, {0, 5, 6, 11, 21, -5, 0, 0}, /* 10, 11, 12: U, the O without its top */
+    {2, 0, 16, 8, 19, 0, 0, 0},                          /* 13: P */
+    {1, 0, 16, 27, 34, 0, 0, 0},                         /* 14: S */
+    {0, 0, 16, 22, 34, 0, 0, 0},                         /* 15: N */
+    {0, 0, 16, 42, 47, 0, 0, 0}, {0, 0, 16, 17, 22, 0, 0, 31}, /* 16, 17: D, E's stem and the O's right half */
+    {0, 0, 16, 42, 46, 0, 0, 0}, {0, 11, 16, 42, 51, 0, 0, 0}, /* 18, 19: L, the E without its upper bars */
 };
 /* each letter: its first piece and how many */
-static const u8 s_letters[MENU_WORDS][6][2] = {
+static const u8 s_letters[MENU_WORDS + 1][8][2] = {
     {{0, 2}, {2, 1}, {3, 1}, {4, 1}},            /* TIME */
     {{0, 2}, {5, 1}, {2, 1}, {6, 1}, {7, 3}},    /* TRICK */
     {{6, 1}, {10, 3}, {13, 1}, {14, 1}},         /* CUPS */
+    {{4, 1}, {15, 1}, {16, 2}, {18, 2}, {4, 1}, {14, 1}, {14, 1}}, /* ENDLESS */
 };
-static const u8 s_letter_count[MENU_WORDS] = {4, 5, 4};
+static const u8 s_letter_count[MENU_WORDS + 1] = {4, 5, 4, 7};
+static u16 s_word_points[3][17][18]; /* the menu's three words, as they are in the video memory */
+
+/* Put word n together, wide points, into to: 4 bits a point */
+static void _menu_word(s32 n, s32 wide, u16 *to) {
+    static u8 out[MENU_WORD_H][ENDLESS_W];
+    static const u8 up[16] = {0, 1, 2, 3, 4, 5, 6, 1, 3, 3, 7, 11, 12, 14, 14, 15}; /* bottom colours to top ones */
+    const MenuLetterPiece *q;
+    s32 k, i, x, y, left, right, c, at = 1;
+
+    memset(out, 15, sizeof(out)); /* nothing */
+    for (k = 0; k < s_letter_count[n]; k++) {
+        q = &s_pieces[s_letters[n][k][0]];
+        left = q->x0 + q->dx;
+        right = 0;
+        for (i = 0; i < s_letters[n][k][1]; i++) {
+            left = q[i].x0 + q[i].dx < left ? q[i].x0 + q[i].dx : left;
+        }
+        for (i = 0; i < s_letters[n][k][1]; i++, q++) {
+            for (y = q->y0; y <= q->y1; y++) {
+                for (x = q->x0; x <= q->x1; x++) {
+                    s32 sy = q->up ? q->y1 - (y - q->y0) : y, tx = at + x + q->dx - left;
+                    c = s_word_points[q->from][sy][x / 4] >> (x % 4 * 4) & 15;
+                    if (c != 15 && tx < wide) {
+                        out[y + q->dy][tx] = q->up ? up[c] : c;
+                    }
+                }
+            }
+            right = q->x1 + q->dx - left > right ? q->x1 + q->dx - left : right;
+        }
+        at += right; /* the next one begins on its last column: the edges are shared */
+    }
+    for (y = 0; y < MENU_WORD_H; y++) { /* with a dark edge where a cut left a letter open */
+        for (x = 0; x < wide; x++) {
+            c = out[y][x];
+            if (c == 15 && ((y > 0 && out[y - 1][x] < 15 && out[y - 1][x] != 11)
+                            || (y < MENU_WORD_H - 1 && out[y + 1][x] < 15 && out[y + 1][x] != 11)
+                            || (x > 0 && out[y][x - 1] < 15 && out[y][x - 1] != 11)
+                            || (x < wide - 1 && out[y][x + 1] < 15 && out[y][x + 1] != 11))) {
+                c = 11;
+            }
+            to[y * wide / 4 + x / 4] &= ~(15 << (x % 4 * 4));
+            to[y * wide / 4 + x / 4] |= c << (x % 4 * 4);
+        }
+    }
+}
+
+/* Into the video memory, if it is not there (any more) */
+static void _menu_upload(RECT *r, u16 *want, u16 *now) {
+    s32 i;
+
+    StoreImage(r, (u_long *)now);
+    DrawSync(0);
+    for (i = 0; i < r->w * r->h; i++) {
+        if (now[i] != want[i]) {
+            LoadImage(r, (u_long *)want);
+            DrawSync(0);
+            return;
+        }
+    }
+}
 
 static void _menu_words(void) {
-    static u16 from[3][17][18];
-    static u16 want[MENU_WORDS * MENU_WORD_H + 1][MENU_WORD_W / 4], now[MENU_WORDS * MENU_WORD_H + 1][MENU_WORD_W / 4]; /* + colours */
-    static u8 out[MENU_WORD_H][MENU_WORD_W];
-    static const u8 up[16] = {0, 1, 2, 3, 4, 5, 6, 1, 3, 3, 7, 11, 12, 14, 14, 15}; /* bottom colours to top ones */
+    static u16 want[(MENU_WORDS * MENU_WORD_H + 1) * MENU_WORD_W / 4], now[(MENU_WORDS * MENU_WORD_H + 1) * MENU_WORD_W / 4]; /* + colours */
+    static u16 want2[MENU_WORD_H * ENDLESS_W / 4], now2[MENU_WORD_H * ENDLESS_W / 4];
     static s32 made;
-    const MenuLetterPiece *q;
+    u16 *colours = &want[MENU_WORDS * MENU_WORD_H * MENU_WORD_W / 4];
     RECT r;
-    s32 n, k, i, x, y, left, right, c, at;
+    s32 n, i, x, y;
 
-    r.w = MENU_WORD_W / 4;
-    r.h = MENU_WORD_H * MENU_WORDS + 1;
-    r.x = MENU_WORDS_X;
-    r.y = MENU_WORDS_Y;
     if (!made) {
-        RECT f;
-        f.x = MENU_WORDS_CLUT_X, f.y = MENU_WORDS_CLUT_Y0, f.w = 16, f.h = 1;
-        StoreImage(&f, (u_long *)want[MENU_WORDS * MENU_WORD_H]);
+        r.x = MENU_WORDS_CLUT_X, r.y = MENU_WORDS_CLUT_Y0, r.w = 16, r.h = 1;
+        StoreImage(&r, (u_long *)colours);
         DrawSync(0);
         for (i = 0; i < 16; i++) { /* yellow to blue: red and blue change places, less green */
-            u16 c = want[MENU_WORDS * MENU_WORD_H][i];
+            u16 c = colours[i];
             s32 red = c & 31, green = c >> 5 & 31, blue = c >> 10 & 31;
             if (c & 0x7FFF) {
-                want[MENU_WORDS * MENU_WORD_H][i] = (c & 0x8000) | (red << 10) | (green * 3 / 4 << 5) | (blue * 2 / 3);
+                colours[i] = (c & 0x8000) | (red << 10) | (green * 3 / 4 << 5) | (blue * 2 / 3);
             }
         }
         for (i = 0; i < 3; i++) { /* rows of 18 words, however wide the word is */
             static u16 rows[17 * 18];
-            RECT f;
-            f.x = s_word_from[i].x, f.y = s_word_from[i].y, f.w = s_word_from[i].w / 4, f.h = 17;
-            StoreImage(&f, (u_long *)rows);
+            r.x = s_word_from[i].x, r.y = s_word_from[i].y, r.w = s_word_from[i].w / 4, r.h = 17;
+            StoreImage(&r, (u_long *)rows);
             DrawSync(0);
             for (y = 0; y < 17; y++) {
-                for (x = 0; x < f.w; x++) {
-                    from[i][y][x] = rows[y * f.w + x];
+                for (x = 0; x < r.w; x++) {
+                    s_word_points[i][y][x] = rows[y * r.w + x];
                 }
             }
         }
         for (n = 0; n < MENU_WORDS; n++) {
-            for (y = 0; y < MENU_WORD_H; y++) {
-                for (x = 0; x < MENU_WORD_W; x++) {
-                    out[y][x] = 15; /* nothing */
-                }
-            }
-            at = 1;
-            for (k = 0; k < s_letter_count[n]; k++) {
-                q = &s_pieces[s_letters[n][k][0]];
-                left = q->x0;
-                right = 0;
-                for (i = 0; i < s_letters[n][k][1]; i++) {
-                    left = q[i].x0 < left ? q[i].x0 : left;
-                }
-                for (i = 0; i < s_letters[n][k][1]; i++, q++) {
-                    for (y = q->y0; y <= q->y1; y++) {
-                        for (x = q->x0; x <= q->x1; x++) {
-                            s32 sy = q->up ? q->y1 - (y - q->y0) : y;
-                            c = from[q->from][sy][x / 4] >> (x % 4 * 4) & 15;
-                            if (c != 15 && at + x - left < MENU_WORD_W) {
-                                out[y + q->dy][at + x - left] = q->up ? up[c] : c;
-                            }
-                        }
-                    }
-                    right = q->x1 - left > right ? q->x1 - left : right;
-                }
-                at += right; /* the next one begins on its last column: the edges are shared */
-            }
-            for (y = 0; y < MENU_WORD_H; y++) { /* into 4 bits a point, with a dark edge where a cut left a letter open */
-                for (x = 0; x < MENU_WORD_W; x++) {
-                    c = out[y][x];
-                    if (c == 15 && ((y > 0 && out[y - 1][x] < 15 && out[y - 1][x] != 11)
-                                    || (y < MENU_WORD_H - 1 && out[y + 1][x] < 15 && out[y + 1][x] != 11)
-                                    || (x > 0 && out[y][x - 1] < 15 && out[y][x - 1] != 11)
-                                    || (x < MENU_WORD_W - 1 && out[y][x + 1] < 15 && out[y][x + 1] != 11))) {
-                        c = 11;
-                    }
-                    want[n * MENU_WORD_H + y][x / 4] &= ~(15 << (x % 4 * 4));
-                    want[n * MENU_WORD_H + y][x / 4] |= c << (x % 4 * 4);
-                }
-            }
+            _menu_word(n, MENU_WORD_W, &want[n * MENU_WORD_H * MENU_WORD_W / 4]);
         }
+        _menu_word(MENU_WORDS, ENDLESS_W, want2);
         made = 1;
     }
-    StoreImage(&r, (u_long *)now);
-    DrawSync(0);
-    for (y = 0; y < MENU_WORDS * MENU_WORD_H + 1; y++) {
-        for (x = 0; x < MENU_WORD_W / 4; x++) {
-            if (now[y][x] != want[y][x]) {
-                LoadImage(&r, (u_long *)want);
-                DrawSync(0);
-                return;
-            }
-        }
-    }
+    r.x = MENU_WORDS_X, r.y = MENU_WORDS_Y, r.w = MENU_WORD_W / 4, r.h = MENU_WORDS * MENU_WORD_H + 1;
+    _menu_upload(&r, want, now);
+    r.y = ENDLESS_Y, r.w = ENDLESS_W / 4, r.h = MENU_WORD_H;
+    _menu_upload(&r, want2, now2);
 }
 #endif
 
@@ -375,6 +391,7 @@ s16 ovl_mode_sel_entry(GameState *state) {
 #ifdef PORT
     g_Setup->trickContest = 0;
     cup = -1;
+    port_endless_set(0);
     if (port_extra_clothes()) { /* cb2.ini */
         g_Setup->extraClothes = 1;
     }
@@ -491,7 +508,9 @@ s16 ovl_mode_sel_entry(GameState *state) {
             item = MainMenu_Input(item);
             if (item & 0x8000) {
 #ifdef PORT
-                if ((item & 0xF) == 0 && (item & COMP_CUPS)) {
+                if ((item & 0xF) == 0 && (item & COMP_ENDLESS) == COMP_ENDLESS) {
+                    port_endless_set(1);
+                } else if ((item & 0xF) == 0 && (item & COMP_CUPS)) {
                     if (cup < 0) {
                         cup = _cups_run(ot);
                         if (cup < 0) {
@@ -560,6 +579,11 @@ s16 ovl_mode_sel_entry(GameState *state) {
         r = 3;
     } else {
         MainMenu_SetMode(item & 0xF, (item & 0x30) >> 4);
+#ifdef PORT
+        if (port_endless()) { /* a free ride that goes on and on */
+            g_Setup->mode = 2;
+        }
+#endif
 #ifdef PORT
         if (port_picked_course(0) >= 0 && g_Setup->mode == 2) {
             g_Setup->course = port_picked_course(1);
@@ -681,7 +705,11 @@ s16 MainMenu_Input(s16 state) {
     } else {
 #ifdef PORT /* the competition's row stays */
 #define KEEP 0x4F
-        if (state & COMP_CUPS) { /* one word in its row */
+        if (state & COMP_CUPS) { /* its two words are not NEW and LOAD */
+            if (press & 0xA000) {
+                state ^= COMP_ENDLESS ^ COMP_CUPS;
+                Sound_PlayEffect(3, 0x7F);
+            }
             press &= ~0xA000;
         }
 #else
@@ -1070,22 +1098,23 @@ static void *_competition_rows(DrawTable *ot, void *p, const ModePic *t, s32 sta
     s32 open = on && (state & 0x30);
     s32 row = state & COMP_CUPS ? 2 : (state & COMP_TRICK) != 0;
     s32 was = g_CompetitionLast;
-    s32 i, n, bit, grow, lit, dy;
+    s32 i, n, bit, grow, lit, dy, wide;
     ModePic c;
 
     _menu_words();
-    if (((was ^ state) & (COMP_TRICK | COMP_CUPS)) && (was & 0x30)) { /* another row: as if from the other word, so it jumps */
+    if (((was ^ state) & COMP_ENDLESS) && (was & 0x30)) { /* another row: as if from the other word, so it jumps */
         was = (was & ~0xF0) | ((state & 0x30) ^ 0x30);
     }
     grow = _jump_item(on, (g_CompetitionLast & 0xF) == 0, &g_CompetitionStep);
     p = _pic(ot, p, &t[0], 0, 0, grow, on ? 0x7F : _dark(state), !on, !on ? 13 : 10);
-    for (n = 0; n < 3; n++) { /* TIME, TRICK, CUPS */
-        dy = s_comp_rows[n];
+    for (n = 0; n < 4; n++) { /* TIME, TRICK, CUPS and beside it ENDLESS */
+        dy = s_comp_rows[n < 3 ? n : 2];
+        wide = n < 3 ? MENU_WORD_W : ENDLESS_W;
         c.deep = 0, c.abr = 0, c.px = MENU_WORDS_X, c.py = MENU_WORDS_Y & 0x100, c.cx = MENU_WORDS_X, c.cy = MENU_WORDS_CLUT_Y;
-        c.u0 = 0, c.u1 = MENU_WORD_W - 1;
-        c.v0 = (MENU_WORDS_Y & 0xFF) + n * MENU_WORD_H, c.v1 = c.v0 + MENU_WORD_H - 1;
-        c.x0 = 0x1E, c.x1 = c.x0 + MENU_WORD_W * 3 / 4, c.y0 = -0x58 + dy, c.y1 = c.y0 + MENU_WORD_H * 3 / 4; /* smaller */
-        lit = open && row == n;
+        c.u0 = 0, c.u1 = wide - 1;
+        c.v0 = n < 3 ? (MENU_WORDS_Y & 0xFF) + n * MENU_WORD_H : ENDLESS_Y & 0xFF, c.v1 = c.v0 + MENU_WORD_H - 1;
+        c.x0 = n < 3 ? 0x1E : 0x52, c.x1 = c.x0 + wide * 3 / 4, c.y0 = -0x58 + dy, c.y1 = c.y0 + MENU_WORD_H * 3 / 4; /* smaller */
+        lit = open && (n < 2 ? row == n : row == 2 && ((state & COMP_ENDLESS) == COMP_ENDLESS) == (n == 3));
         if (on) {
             p = _pic(ot, p, &c, 0, 0, 0, lit ? 0x7F : 0x3F, 0, !open ? 11 : lit ? 7 : 8);
         } else {

@@ -37,6 +37,7 @@ INCLUDE_ASM(OVL_ASM_DIR, ovl_free_entry);
 
 #ifdef PORT
 extern s32 g_GoalTimes[];
+#include "ovl/shared/endless.h"
 #include "ovl/shared/challenges.h"
 #endif
 #include "ovl/shared/Race_Loop.c"

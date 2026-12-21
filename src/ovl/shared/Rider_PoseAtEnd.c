@@ -59,6 +59,9 @@ void Rider_PoseAtEnd(Rider *r, Rider *r2) {
     s32 i;
     u32 pad;
     s32 other;
+#if defined(PORT) && defined(OVL_FREE)
+    s32 shown = 0;
+#endif
 #ifdef TIMED_POSE
     u32 prev = 0;
     s32 time = 0;
@@ -119,6 +122,11 @@ void Rider_PoseAtEnd(Rider *r, Rider *r2) {
         }
     }
 #else
+#if defined(PORT) && defined(OVL_FREE)
+        if (port_endless() && ++shown >= 90) { /* its own results, not the menu that comes now */
+            break;
+        }
+#endif
     } while (r->endSign != -2);
 #endif
 }

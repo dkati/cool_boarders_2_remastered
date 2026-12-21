@@ -39,6 +39,7 @@ void sound_music_play(u32 lba, double delay) { (void)lba, (void)delay; }
 void sound_music_stop(void) {}
 void sound_movie(u32 lba, u32 end) { (void)lba, (void)end; }
 int sound_music_playing(u32 *lba) { return *lba = 0; }
+int32_t port_endless_carry(void) { return 0; }
 void sound_cd_volume(s32 left, s32 right) { (void)left, (void)right; }
 u32 rt_call_guest2(CPU *c, u32 addr, u32 a0, u32 a1) { (void)c, (void)addr, (void)a0, (void)a1; return 0; }
 void rt_time_changed(void) {}

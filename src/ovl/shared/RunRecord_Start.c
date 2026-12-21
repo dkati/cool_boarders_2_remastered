@@ -50,6 +50,11 @@ void RunRecord_Start(Rider *p, u16 *a1, RunRecord *save) {
             buf->splits[i] += part[j];
         }
     }
+#if defined(PORT) && defined(OVL_FREE)
+    if (port_endless()) { /* no ghost */
+        return;
+    }
+#endif
     if (save != NULL && save->active != 0 && save->course == course) {
         if (save->mirror == g_Mirrored) {
             *buf = *save;

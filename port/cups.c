@@ -5,6 +5,7 @@
  * cup it is, and the order of its courses, drawn anew each time. So a saved state needs nothing more. */
 #include "runtime.h"
 #include "cups.h"
+#include "endless.h"
 #include "tracks.h"
 #include "prize_boards.h"
 #include <stdlib.h>
@@ -20,6 +21,7 @@ static struct {
     char mark[4];
     u8 cups, spray, tracks, free_;
     u8 challenges[COURSES];
+    EndlessBest endless; /* nothing in an older card */
 } now;
 
 static void look(void)
@@ -139,6 +141,18 @@ extern int opt_unlock_challenges; /* settings.c */
 s32 port_prize_board(s32 n)       /* is board n of prize_boards.c won */
 {
     return n < NEON_BOARDS ? port_cup_prizes() : opt_unlock_challenges || port_challenges_done(n - NEON_BOARDS) == 7;
+}
+
+/* ---- the best run of ENDLESS (endless.c) ------------------------------------------------------ */
+void port_endless_best(EndlessBest *best, s32 set)
+{
+    look();
+    if (!set) {
+        *best = now.endless;
+        return;
+    }
+    now.endless = *best;
+    keep();
 }
 
 /* ---- the colours of the spray and the tracks --------------------------------------------------- */

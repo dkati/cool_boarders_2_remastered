@@ -7,5 +7,5 @@ cd "$(dirname "$0")/../.."
 CC=${CB2_GCC_DIR:-$HOME/.local/share/winlibs-gcc-16.2.0}/mingw64/bin/gcc.exe
 D=build/videotest
 mkdir -p $D
-$CC -O2 -g -Wall -Wextra -Wno-unused-parameter -Iport port/gpu.c port/video.c port/hd_pictures.c port/settings.c port/weather.c port/tracks.c port/cups.c port/prize_boards.c port/graphics_cards.c tools/port/videotest.c -o $D/videotest.exe -lgdi32 -luser32
+$CC -O2 -g -Wall -Wextra -Wno-unused-parameter -Iport port/gpu.c port/video.c port/hd_pictures.c port/settings.c port/weather.c port/tracks.c port/cups.c port/endless.c port/challenges.c port/prize_boards.c port/graphics_cards.c tools/port/videotest.c -o $D/videotest.exe -lgdi32 -luser32
 $D/videotest.exe ${1:-20} $2

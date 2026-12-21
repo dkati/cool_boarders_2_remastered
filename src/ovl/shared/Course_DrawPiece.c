@@ -127,7 +127,7 @@ void Course_DrawPiece(DrawTable *ot, Camera *cam, s32 *off, s32 piece, s32 from,
 #else
             DRAW(5, b, 0x8, 1)
 #endif
-#if defined(PORT) && defined(OVL_SBC2) /* the snow without what is under the trick contest's kickers */
+#if defined(PORT) && (defined(OVL_SBC2) || defined(OVL_FREE)) /* the snow without what is under the trick contest's kickers */
             o = FROM32(SceneObject *, t->objects[0]);
             i = o->model;
             o->model = _kick_snow_model(piece, i);
@@ -137,7 +137,7 @@ void Course_DrawPiece(DrawTable *ot, Camera *cam, s32 *off, s32 piece, s32 from,
             DRAW(0, a, 0x18, 1)
 #endif
 #undef DRAW
-#if defined(PORT) && defined(OVL_SBC2) /* the trick contest's kickers (shared/kickers.h): after the snow, over it */
+#if defined(PORT) && (defined(OVL_SBC2) || defined(OVL_FREE)) /* the trick contest's kickers (shared/kickers.h): after the snow, over it */
             _kick_draw(piece, ot, shift, scr, a);
 #endif
 #ifndef OVL_VS

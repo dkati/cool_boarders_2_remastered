@@ -188,6 +188,9 @@ extern s32 g_BoardSurface;
 #ifdef OVL_SBC2
 #include "ovl/shared/trick_contest.h"
 #endif
+#ifdef OVL_FREE
+#include "ovl/shared/endless_kicker.h"
+#endif
 #else
 #define PAUSE_LINES g_PauseLines
 #define PAUSE_COUNT 6
@@ -293,6 +296,10 @@ static void _race_rider(Rider *r, s32 i) {
     r->tilt = (s32)((u32)r->tilt << 20) >> 20;
 }
 
+#if defined(OVL_FREE) && defined(PORT)
+#include "ovl/shared/endless_race.h"
+#endif
+
 /* The main loop of a race. mode: 2 = the race itself, 6 = replay, 7, 8 and 9
    = replay, demo and ending pictures; these last `time` frames and the
    buttons come from the recording. Returns the next mode for the caller.
@@ -343,6 +350,11 @@ s32 Race_Loop(s32 mode, s32 time) {
     Sound_PlayEffectOn(0x5CE, 0x100000, 0x21, 0);
     BoardSound_Start(4, 0);
     g_TimeLimit = r->record.splits[0] + *(s32 *)g_SectionTimes;
+#if defined(OVL_FREE) && defined(PORT)
+    if (port_endless()) {
+        _endless_begin(r);
+    }
+#endif
 #ifdef OVL_SBC2
     {
         u32 more = *(s32 *)((u8 *)((u8 *)g_Contest + race->rider * 0xA8) + 0x9C);
@@ -384,6 +396,11 @@ s32 Race_Loop(s32 mode, s32 time) {
         state = 0;
 #if defined(OVL_FREE) || defined(OVL_HP) || defined(ENDS_BY_ITSELF)
 #ifdef PORT
+#ifdef OVL_FREE
+        if (port_endless_carry()) {
+            _endless_go(r);
+        } else
+#endif
         if (!port_state_loading())
 #endif
         Race_ShowStart(r, RIDER2, 4);
@@ -419,9 +436,16 @@ s32 Race_Loop(s32 mode, s32 time) {
     ((s16 *)g_Camera)[1] = ((s16 *)g_Camera)[0];
     playing = state != 3;
 #if !defined(COUNTDOWN) && !defined(ENDS_BY_ITSELF)
-    if (race->pad16 >= 0) {
+    if (race->pad16 >= 0
+#if defined(OVL_FREE) && defined(PORT)
+        && !port_endless_carry() /* it has been playing since the course before */
+#endif
+    ) {
         Music_Play(race->pad16, 2);
     }
+#if defined(OVL_FREE) && defined(PORT)
+    port_endless_carried();
+#endif
 #endif
 
     while (g_RaceEnd == 0) {
@@ -741,6 +765,12 @@ s32 Race_Loop(s32 mode, s32 time) {
             }
             if (g_RaceClock >= 0) {
                 g_TimeLimit = Rider_PassCheckpoint2(g_TimeLimit, g_RaceClock * 33);
+#if defined(OVL_FREE) && defined(PORT)
+                if (port_endless() && state == resume) {
+                    _endless_frame(r);
+                    _endless_air(r);
+                }
+#endif
             }
             for (i = 0; i < 1; i++) {
                 Rider *o = g_Riders[i];
@@ -880,8 +910,16 @@ s32 Race_Loop(s32 mode, s32 time) {
     if (g_RaceStage == 6) {
         g_RaceEnd = 8;
     }
+#if defined(OVL_FREE) && defined(PORT)
+    if (!port_endless() || g_RaceEnd != 5) /* in ENDLESS the music goes on to the next course */
+#endif
     Music_FadeOut(4);
     SpuSetKey(0, 0x1880FF);
+#if defined(OVL_FREE) && defined(PORT)
+    if (port_endless()) {
+        res = _endless_end(r);
+    } else
+#endif
     switch (g_RaceEnd) {
     case 5: /* finished */
         r->record.finish = r->time;
@@ -948,6 +986,9 @@ s32 Race_Loop(s32 mode, s32 time) {
     DrawSync(0);
     Heap_Free(g_PacketBuffers[0]);
     Heap_Free(g_PacketBuffers[1]);
+#if defined(OVL_FREE) && defined(PORT)
+    if (!port_endless_carry())
+#endif
     Music_Stop();
     SpuSetKey(0, 0x7F0000);
 #ifdef OVL_FREE
@@ -995,6 +1036,9 @@ s32 Race_Loop(s32 mode, s32 time) {
     } else
 #endif
     res = Champ_AfterRace(g_PlaceNeeded, board_a, board_b);
+#endif
+#if defined(OVL_FREE) && defined(PORT)
+    if (!port_endless_carry())
 #endif
     Music_Stop();
     Sound_ClearPaused();

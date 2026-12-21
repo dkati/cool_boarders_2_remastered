@@ -7,6 +7,7 @@ enum { GOAL_CLEAN /* no fall */, GOAL_TIME /* at most, in seconds */, GOAL_CLEAN
        GOAL_TOTAL, GOAL_CLEAN_TOTAL, GOAL_BEST /* points of one trick */, GOAL_SPIN /* degrees in one jump */, GOAL_FLIP,
        GOAL_GRABS /* how many different ones */ };
 enum { CHALLENGES = 3 };
+const char *port_challenge_course(int course); /* its name */
 #define ALL_CHALLENGES(ONE) \
     ONE("White Resort", "Finish without a fall", GOAL_CLEAN, 0, "1500 trick points", GOAL_TRICKS, 1500, "A total of 5000", GOAL_TOTAL, 5000) \
     ONE("Sunset Downhill", "Land a 360", GOAL_SPIN, 360, "Finish in 1:58", GOAL_TIME, 118, "2500 tricks, no fall", GOAL_CLEAN_TRICKS, 2500) \

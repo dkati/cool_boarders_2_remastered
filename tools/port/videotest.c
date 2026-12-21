@@ -311,4 +311,5 @@ int main(int argc, char **argv)
 int gte_exact_polygon(int n, const u32 *xy, float *x, float *y, float *dist) { (void)n, (void)xy, (void)x, (void)y, (void)dist; return 0; }
 void gte_exact_frame(void) {}
 void mc_spare(void *data, int size, int save) { (void)data, (void)size, (void)save; } /* in place of memcard.c */
+s32 port_metres(void) { return 0; } /* in place of units.c */
 int cd_read_file(const char *name, unsigned char *out, unsigned max) { (void)name, (void)out, (void)max; return -1; }

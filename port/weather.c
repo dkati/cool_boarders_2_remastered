@@ -9,6 +9,7 @@
 #include "big_buffer.h"
 #include "weather.h"
 #include "cups.h"
+#include "endless.h"
 #include <math.h>
 #include <string.h>
 #include <time.h>
@@ -88,7 +89,7 @@ void port_weather_start(s32 course)
         return;
     where = course;
     static const u8 of_cups[CUPS][2] = {{WEATHER_SUNNY, TIME_DAY}, {WEATHER_SUNNY, TIME_NIGHT}, {WEATHER_LIGHT_SNOW, TIME_NIGHT}, {WEATHER_RAIN, TIME_DAY}};
-    weather = cup >= 0 ? of_cups[cup][0] : opt_weather[course];
+    weather = cup >= 0 ? of_cups[cup][0] : port_endless() ? WEATHER_RANDOM : opt_weather[course];
     if (seed == 1)
         seed = (u32)time(NULL) * 2654435761u | 2;
     make_flakes();
@@ -97,7 +98,7 @@ void port_weather_start(s32 course)
             weather = WEATHER_SUNNY + (s32)(any() >> 4) % 4;
         while (weather == last);
     last = weather;
-    hour = cup >= 0 ? of_cups[cup][1] : opt_time[course];
+    hour = cup >= 0 ? of_cups[cup][1] : port_endless() ? TIME_RANDOM : opt_time[course];
     if (hour == TIME_RANDOM)
         do
             hour = TIME_DAY + (s32)(any() >> 4) % 3;

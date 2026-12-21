@@ -2,6 +2,20 @@
 
 What is new in the game and the workshop, newest first.
 
+## Endless
+
+**COMPETITION**, **ENDLESS** (beside CUPS): one course after the other against one clock.
+
+- **The run:** you ride alone, with the rider and board you choose at the start. The courses come in random order, all ten before one comes again, each with random weather and time of day. The locked ones too.
+- **One long ride:** there is no finish line between courses. A little before each course's end stands a big pink kicker: it throws you high into the air, a thick fog comes, and you come out of it on the next course, riding on at the speed you had. The music goes on. If you miss the kicker, the next course comes at the finish line.
+- **Which course:** above your speed, "Course 3/10": how far you are towards the ten of the prize.
+- **The clock:** it starts at 60 seconds, goes on from course to course, and holds 99 at most.
+- **Winning time:** at both checkpoints, at the finish, and with every trick you land: 1 second for a small one, up to 5 for one worth 900 points. Each course gives a little less than the one before.
+- **The end:** when the clock is at zero, or when you retire. You see your courses, distance and trick points, and your best run, which stays on the memory card.
+- **The prize:** ten courses in one run unlock Gray. The two old ways still work too.
+- There are no saved states, ghosts, records or challenges in it.
+- **Switch:** Gray is also in the workshop's **Unlock all riders and boards**, as before.
+
 ## Version and updates
 
 - **The version** is at the bottom left of the main menu, and that of the HD textures when you use them.

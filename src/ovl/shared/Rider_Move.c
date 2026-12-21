@@ -480,6 +480,11 @@ static void _rider_scores(Rider *r, RiderMoveWork *w) {
             SNOW_OF(r)->shown = 0;
         }
 #endif
+#if defined(PORT) && defined(OVL_FREE)
+        if (HEARD) {
+            _endless_trick(*(s32 *)((u8 *)t + TRICK_TOTAL));
+        }
+#endif
     } else {
 #ifdef TUNE_POINTS
         tune = TUNE_POINTS + 5;
@@ -918,6 +923,9 @@ static void _rider_snow_scores(Rider *r, RiderMoveWork *w, PortSnow *p) {
         t = (u8 *)r->tricks + (r->trickCount - 1) * TRICK_SIZE;
         *(s32 *)(t + TRICK_TOTAL) += points;
         r->bonus += points;
+#if defined(PORT) && defined(OVL_FREE)
+        port_endless_snow(points);
+#endif
     } else {
         p->waiting += points;
     }
@@ -1410,6 +1418,9 @@ s32 Rider_Move(Rider *r, s32 pad, s32 scale) {
     r->fakie = -(SWITCH != r->startSwitched);
 
     _rider_jump(r, w);
+#if defined(PORT) && defined(OVL_FREE)
+    _endless_launch(r); /* endless_race.h: off the big kicker of ENDLESS */
+#endif
     STEP_1(r);
     half = r->speeds.bothWays != 0 ? -(r->fakie != 0) : 0;
     MOVE(r, AIR, half, (w->keys ^ w->old) & KEY_JUMP, pad, scale);

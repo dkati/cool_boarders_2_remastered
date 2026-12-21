@@ -426,6 +426,13 @@ uptr mode_sel_c_VsCounts_Clear(uptr a0, uptr a1, uptr a2, uptr a3, uptr a4, uptr
     rt_c_to_c(0x8001E414u);
     return ((CFuncN)(void *)gm_VsCounts_Clear)(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15);
 }
+void pc_memset(void);
+uptr mode_sel_c_memset(uptr a0, uptr a1, uptr a2, uptr a3, uptr a4, uptr a5, uptr a6, uptr a7,
+          uptr a8, uptr a9, uptr a10, uptr a11, uptr a12, uptr a13, uptr a14, uptr a15)
+{
+    uptr a[16] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15};
+    return rt_c_to_pc((void *)pc_memset, 0x800449E8u, a);
+}
 void pc_rand(void);
 uptr mode_sel_c_rand(uptr a0, uptr a1, uptr a2, uptr a3, uptr a4, uptr a5, uptr a6, uptr a7,
           uptr a8, uptr a9, uptr a10, uptr a11, uptr a12, uptr a13, uptr a14, uptr a15)

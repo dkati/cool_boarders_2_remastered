@@ -30,6 +30,12 @@ s32 Rider_PassCheckpoint2(s32 left, s32 now) {
             if (i == 0) {
                 if (lap < 4) {
                     r->record.splits[lap] = now;
+#if defined(PORT) && defined(OVL_FREE)
+                    if (port_endless()) {
+                        left = _endless_checkpoint(left, now, lap - 1);
+                        continue;
+                    }
+#endif
                     left += ((s32 *)g_SectionTimes)[lap - 1];
                 } else {
                     g_RaceEnd = 5; /* finished */

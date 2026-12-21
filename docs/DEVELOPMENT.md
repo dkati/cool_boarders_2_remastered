@@ -85,6 +85,7 @@ The main files of `port/`:
 | `weather.c` | The weather and the time of day of a race: what falls, its light and haze (which `gpu.c` and `video_shaders.h` put in), the sound of the rain |
 | `tracks.c` | The boards' lines in the snow |
 | `cups.c` | The four cups, their prizes, and the PC's own progress on the memory card (the menus are in `src/ovl/cups_menu.h`) |
+| `endless.c` | ENDLESS: its clock, the order of the courses, the best run, and all its numbers. The race's part is in `src/ovl/shared/endless.h` and `endless_race.h`. `CB2_ENDLESS=6` ends each course after 6 seconds, for tests |
 | `challenges.c`, `challenges.h` | The three challenges of each course (the run shows them with `src/ovl/shared/challenges.h`) |
 | `prize_boards.c` | The boards that are won, drawn in code |
 | `hd_pictures.c` | HD versions of the game's pictures from the folder `textures` |

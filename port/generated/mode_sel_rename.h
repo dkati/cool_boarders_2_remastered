@@ -141,6 +141,7 @@
 #define Title_DrawPressButton mode_sel_c_Title_DrawPressButton
 #define VSync mode_sel_c_VSync
 #define VsCounts_Clear mode_sel_c_VsCounts_Clear
+#define memset mode_sel_c_memset
 #define ovl_mode_sel_entry mode_sel_c_ovl_mode_sel_entry
 #define rand mode_sel_c_rand
 #define sprintf mode_sel_c_sprintf

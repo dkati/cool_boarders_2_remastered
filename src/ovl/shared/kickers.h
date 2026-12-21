@@ -14,6 +14,9 @@
    the snow makes him do stays. */
 #ifndef KICKERS_H
 #define KICKERS_H
+#ifndef KICKERS_ON /* the free ride's ENDLESS has its own (endless_kicker.h) */
+#define KICKERS_ON CONTEST_ON
+#endif
 
 extern s32 port_kickers_read(s32 course, s32 mirrored, s32 (*out)[10], s32 most); /* port/kickers.c */
 extern void port_kicker_mark(s32 course, s32 mirrored, s32 piece, s32 x, s32 y, s32 z, s32 dx, s32 dz);
@@ -28,7 +31,9 @@ extern void GsSortObject4();
 extern void VectorNormal();
 static const u8 Ground_FindFaceIn[0x1E][4]; /* Ground_FindFace.c: the size of each kind of face, and its corners */
 
+#ifndef KICKERS_MOST
 #define KICKERS_MOST 24
+#endif
 #define KICK_RAMP 10    /* steps up the ramp */
 #define KICK_BACK 4     /* and down its back */
 #define KICK_SIDE 3     /* across: on each rounded side, and the flat top */
@@ -60,8 +65,8 @@ typedef struct {
     SceneObject object;
 } Kicker;
 
-static Kicker g_Kickers[KICKERS_MOST];
-static KickerModel g_KickerModels[KICKERS_MOST];
+static Kicker *g_Kickers; /* KICKERS_MOST of each, in port_kicker_room: as variables they would be too large */
+static KickerModel *g_KickerModels;
 static s32 g_KickerCount;
 static s32 g_KickerCoursePieces; /* the course's pieces */
 static u8 g_KickerPieces[512]; /* CONTEST_PIECES: pieces with a kicker, for the riders in the short form */
@@ -756,10 +761,21 @@ static void _kick_build(s32 n) {
     g_KickCutUsed = 0;
     g_KickerCoursePieces = n;
     memset(g_KickerPieces, 0, sizeof(g_KickerPieces));
-    if (!CONTEST_ON) {
+    if (!KICKERS_ON) {
         return;
     }
+    if (g_Kickers == NULL) {
+        g_Kickers = port_kicker_room(KICKERS_MOST * (s32)(sizeof(Kicker) + sizeof(KickerModel)));
+        if (g_Kickers == NULL) {
+            return;
+        }
+        g_KickerModels = (KickerModel *)(g_Kickers + KICKERS_MOST);
+    }
+#ifdef KICKERS_OWN
+    count = KICKERS_OWN(in, n);
+#else
     count = port_kickers_read(g_Race->course, g_Mirrored != 0, in, KICKERS_MOST);
+#endif
     g_KickerPaint = 0;
     if (count > 0) {
         u16 strip[16 * 16], colours[32];
@@ -908,6 +924,7 @@ static void _kick_draw(s32 piece, DrawTable *ot, s32 shift, u32 *scr, s32 attrib
     }
 }
 
+#ifndef KICKERS_OWN
 /* F4 in the race: a kicker where the player is, facing the way he goes (or down the course, standing) */
 static void _kick_mark(Rider *r) {
     s32 p = r->now.piece, n = g_KickerCoursePieces;
@@ -927,5 +944,6 @@ static void _kick_mark(Rider *r) {
     }
     port_kicker_mark(g_Race->course, g_Mirrored != 0, p, r->now.pos[0], r->now.pos[1], r->now.pos[2], dx, dz);
 }
+#endif
 
 #endif

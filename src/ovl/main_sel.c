@@ -54,6 +54,7 @@ static void _area(RECT *r, s32 x, s32 y, s32 w, s32 h) {
 #define OWN_BOARD(player) (g_Setup->sel[player].v[0] >= 5) /* Gray and Snowman */
 #endif
 #ifdef PORT
+#include "../port/endless.h"
 /* port/own_boards.c: the boards of the board editor (editor/), files in the folder boards */
 s32 port_own_boards_find(void);
 /* port/own_clothes.c: jackets and trousers of the player's own, 6 and more of each rider */
@@ -313,6 +314,11 @@ s16 ovl_main_sel_entry(GameState *state) {
     SetDrawMode((DR_MODE *)g_MenuBlendMode, 0, 0, GetTPage(0, 1, 0x140, 0xF0) & 0xFFFF, 0);
     g_MenuPlayer = 0;
     g_Setup->music = g_Setup->course;
+#ifdef PORT
+    if (port_endless()) {
+        g_Setup->music = 10; /* RANDOM: that of each course */
+    }
+#endif
     if (g_Setup->mode == 3) {
         g_Setup->sel[0].v[1] = 2;
         g_Setup->sel[1].v[1] = 2;
@@ -421,6 +427,12 @@ s16 ovl_main_sel_entry(GameState *state) {
                 Sound_PlayPhraseOn(0x20000, 2);
                 break;
             }
+#ifdef PORT
+            if (port_endless() && (item == 1 || item == 2 || item == 5)) { /* the courses come by themselves, with their music */
+                Sound_PlayEffect(6, 0x7F, 0);
+                continue;
+            }
+#endif
             switch (item) {
             case 0:
 #ifdef PORT /* during a competition only the clothes can change, if there are any */
@@ -507,6 +519,13 @@ s16 ovl_main_sel_entry(GameState *state) {
         g_Setup->rules = g_LinkOtherMenuState >> 6;
     }
     mode = g_Setup->mode;
+#ifdef PORT
+    if (ask == 0 && port_endless()) {
+        port_endless_begin();
+        g_Setup->course = port_endless_course();
+        ask = 3; /* no records */
+    }
+#endif
     if (ask == 0 && mode != 0 && mode != 8) { /* the records while loading */
         for (i = 0; i < 11; i++) {
             org = (u_long *)ot[GsGetActiveBuff()].org;

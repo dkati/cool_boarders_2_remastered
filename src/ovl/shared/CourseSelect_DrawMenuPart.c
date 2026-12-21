@@ -24,6 +24,20 @@ void *CourseSelect_DrawMenuPart(DrawTable *ot, void *p, s16 sel) {
     s16 n;
 
     g_CourseCounted = -1;
+#ifdef PORT
+    if (port_endless()) { /* no course to choose: what it is */
+        static char *const lines[3] = {"All courses in a row", "against the clock.", "Tricks win you time."};
+        s32 i, on = sel == 2 || sel == 10;
+
+        p = RaceMenu_DrawText(ot, p, "E N D L E S S", 0x34, 0x57, 6, 1);
+        for (i = 0; i < 3; i++) {
+            p = RaceMenu_DrawText(ot, p, lines[i], 0x12, 0x66 + i * 0xB, on, 1);
+        }
+        p = RaceMenu_DrawText(ot, p, "Best run:", 0x12, 0x8A, 8, 1);
+        p = RaceMenu_DrawText(ot, p, port_endless_text(END_BEST), 0x12, 0x95, 8, 1);
+        return CourseSelect_DrawPanel(ot, p, 7, 0x51, sel);
+    }
+#endif
     if (g_LinkState == 2) {     /* the other console chooses */
         held = 0;
         edge = 0;

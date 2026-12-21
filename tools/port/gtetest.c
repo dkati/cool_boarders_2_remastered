@@ -66,7 +66,7 @@ void rt_bad_insn(CPU *c, u32 pc, u32 w) { (void)c; (void)pc; (void)w; }
 NONE(gpu_reset) NONE(gpu_gp0) NONE(gpu_fill) NONE(gpu_load) NONE(gpu_store) NONE(gpu_show) NONE(gpu_set_display)
 NONE(gm_File_OnSector) NONE(rt_time_changed) NONE(rt_call_guest2) NONE(rt_tick) NONE(rt_fatal)
 CPU *rt_cpu;
-NONE(gm_Sound_OnSector) NONE(sound_music_playing) NONE(sound_music_stop) NONE(sound_movie) NONE(sound_music_play) NONE(sound_cd_volume)
+NONE(gm_Sound_OnSector) NONE(sound_music_playing) NONE(sound_music_stop) NONE(sound_movie) NONE(sound_music_play) NONE(sound_cd_volume) NONE(port_endless_carry)
 NONE(mc_present) NONE(mc_close) NONE(mc_lseek) NONE(mc_read) NONE(mc_write) NONE(mc_open) NONE(mc_format)
 int rt_verbose, rt_crit, gpu_race_list;
 u8 game_packets[16];

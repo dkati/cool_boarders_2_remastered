@@ -39,6 +39,10 @@ extern s32 Image_LoadTim();
 extern s32 State_GoRace();
 extern s32 State_GoRaceMenu();
 extern s32 Race_Run();
+#if defined(PORT) && defined(OVL_FREE)
+#include "../port/endless.h"
+extern void State_FreeFiles(u32 *h);
+#endif
 #if defined(PORT) && defined(RACE_OPENING)
 extern s32 port_snow_ruins_trip(s32 on); /* port/platform.c, see to_snow_ruins.h */
 extern char *g_ChampRaceLoadFiles[];
@@ -125,6 +129,11 @@ s32 RACE_ENTRY(GameState *state) {
         g_SetupBlock.music = 0;
         break;
     }
+#if defined(PORT) && defined(OVL_FREE)
+    if (port_endless()) { /* all the songs one after the other, through the whole run */
+        g_SetupBlock.music = 0;
+    }
+#endif
 #ifdef OVL_FREE
     if (state->files[8] < 0) {
         g_SetupBlock.music = g_RandomTunes[g_SetupBlock.course];
@@ -157,6 +166,21 @@ s32 RACE_ENTRY(GameState *state) {
         Image_LoadTim(head + head[4]);
         DrawSync(0);
         return State_GoRace(state, 2);
+    }
+#endif
+#if defined(PORT) && defined(OVL_FREE)
+    if (port_endless()) {
+        if (port_endless_save(0)) { /* Gray */
+            g_SaveNeeded = 1;
+        }
+        if (end == 3) { /* on to the next course */
+            AutoSave_Run();
+            g_SetupBlock.mode = 1; /* so that the files go */
+            State_FreeFiles((u32 *)state);
+            g_SetupBlock.mode = 2;
+            g_SetupBlock.course = port_endless_course();
+            return State_GoRace(state, 0);
+        }
     }
 #endif
     if (end < 2 || end > 5) {

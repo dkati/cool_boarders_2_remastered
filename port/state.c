@@ -13,6 +13,7 @@
  * STATE_VERSION is for changes that these do not notice. */
 #include "vars.h"
 #include "state.h"
+#include "endless.h"
 #include <windows.h>
 #include <direct.h>
 #include <stdio.h>
@@ -262,6 +263,8 @@ static int two_players(void)
     return mode == 3 || mode == 4;
 }
 
+static int no_states(void) { return two_players() || port_endless(); }
+
 /* Each round of the race's loop begins with this. Returns 1 if the race is now the saved one */
 s32 port_state_point(const StateVar *v, s32 count, s32 paused)
 {
@@ -285,6 +288,10 @@ s32 port_state_point(const StateVar *v, s32 count, s32 paused)
         plat_message("No saved states with two players");
         return 0;
     }
+    if (port_endless()) {
+        plat_message("No saved states in ENDLESS");
+        return 0;
+    }
     if (!paused) {
         plat_message("Pause the race to save a state");
         return 0;
@@ -304,8 +311,10 @@ void port_pause_lines(u8 **from, u8 **to)
 {
     for (int i = 0; i < 5; i++)
         to[i] = from[i];
-    to[SAVE] = two_players() ? NULL : (u8 *)"Save state";
-    to[LOAD] = !two_players() && GetFileAttributesA(file_name()) != INVALID_FILE_ATTRIBUTES ? (u8 *)"Load state" : NULL;
+    if (port_endless())
+        to[3] = to[4] = NULL; /* no restart and no other course */
+    to[SAVE] = no_states() ? NULL : (u8 *)"Save state";
+    to[LOAD] = !no_states() && GetFileAttributesA(file_name()) != INVALID_FILE_ATTRIBUTES ? (u8 *)"Load state" : NULL;
     to[LAST] = from[5];
 }
 
@@ -347,6 +356,7 @@ s32 port_state_race(void *main_state)
     n += boards_state(body->others + n, 1);
     other_board_state(body->others + n, 1);
     put_back(&body->start, vars[0], 1);
+    port_endless_set(0);
     memcpy(main_state, body->main_state, sizeof body->main_state);
     return vars_run_again(main_state);
 }

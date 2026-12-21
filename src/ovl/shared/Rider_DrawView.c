@@ -89,6 +89,9 @@ s32 Rider_DrawView(DrawTable *ot, s32 who, s32 paused, s32 mode, s32 draw) {
         u32 *hud = g_NextPrim;
         Hud_Draw(ot, r, paused, mode);
         port_hud_wide(hud, g_NextPrim);
+#ifdef OVL_FREE
+        _endless_fog(ot); /* endless.h */
+#endif
         port_between_hud(ot->org);
     } else {
         Hud_Draw(ot, r, paused, mode); /* only the arrow, halfway */

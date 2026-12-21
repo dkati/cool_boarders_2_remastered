@@ -109,7 +109,7 @@ static const Part parts[] = {
         {L"Mirror mode", L"Finish the competition in the top three. Then hold R1 as you choose the competition or free style", L"R1 + X", {0}},
         {L"Hard mode", L"Finish the competition in mirror mode in the top three. Then hold L1 as you choose the competition", L"L1 + X", {0}},
         {L"Boss", L"Win the competition in mirror mode", NULL, {0}},
-        {L"Gray", L"Get 37.6 points in the half pipe, or reach level 21 in Big Air Master (104 right tricks after the warm-up)", NULL, {0}},
+        {L"Gray", L"Finish ten courses in one run of ENDLESS, or get 37.6 points in the half pipe, or reach level 21 in Big Air Master (104 right tricks after the warm-up)", NULL, {0}},
         {L"Snowman", L"Open hard mode, then win the competition, not in mirror mode. Or hold all three records on all ten courses", NULL, {0}},
         {L"Jicchi, Nick and Kelly", L"Win the competition in hard mode", NULL, {0}},
         {L"Special alpine board", L"Hold the best time on five courses", NULL, {0}},

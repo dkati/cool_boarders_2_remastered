@@ -34,6 +34,7 @@ void sound_music_play(u32 lba, double delay); /* sound.c */
 void sound_music_stop(void);
 void sound_movie(u32 lba, u32 end);
 int sound_music_playing(u32 *lba);
+int32_t port_endless_carry(void); /* endless.c: the music goes on while the next course loads */
 void sound_cd_volume(s32 left, s32 right);
 
 /* About how long a PS1 drive needs to get to another place on the disc: an estimate, not measured */
@@ -251,13 +252,18 @@ static void control(u32 com, u32 param, u32 result)
             loc_lba = cd_loc_to_lba(param);
         seek_done = rt_cycles + seek_time(head_lba, loc_lba);
         cur_lba = loc_lba;
-        sound_music_stop();
+        if (!port_endless_carry())
+            sound_music_stop();
         reading = 1;
         schedule_next();
         break;
     case 0x08: /* Stop */
     case 0x09: /* Pause */
     case 0x0A: /* Init */
+        if (port_endless_carry()) { /* the end of a file read */
+            reading = 0;
+            break;
+        }
         if (sound_music_playing(&lba))
             loc_lba = cur_lba = head_lba = lba;
         sound_music_stop();
@@ -272,7 +278,8 @@ static void control(u32 com, u32 param, u32 result)
         if (param)
             loc_lba = cd_loc_to_lba(param);
         cur_lba = head_lba = loc_lba;
-        sound_music_stop();
+        if (!port_endless_carry())
+            sound_music_stop();
         reading = 0;
         break;
     case 0x10: /* GetlocL */

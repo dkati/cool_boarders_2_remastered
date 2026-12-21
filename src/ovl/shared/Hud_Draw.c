@@ -176,6 +176,11 @@ void Hud_Draw(DrawTable *ot, void *p, s32 paused, s32 mode) {
     if (last < 0) {
         last = 0;
     }
+#if defined(PORT) && defined(OVL_FREE)
+    if (s_endless.results) {
+        return;
+    }
+#endif
 #ifdef PORT
     if (port_redraw) { /* the picture between two moments: it has the panels of this one, but for the arrow */
 #ifdef ARROW
@@ -228,6 +233,7 @@ void Hud_Draw(DrawTable *ot, void *p, s32 paused, s32 mode) {
     }
 #if defined(PORT) && defined(OVL_FREE)
     _challenges_draw(ot, r, paused != mode);
+    _endless_draw(ot, r, paused != mode);
 #endif
 #ifndef FEW_PANELS
     n = r->halfTurns * 180;

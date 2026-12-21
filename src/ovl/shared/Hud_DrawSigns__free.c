@@ -11,6 +11,11 @@ extern s32 g_RaceStage; /* replay kind */
 void Hud_DrawSigns(DrawTable *w, Rider *r, s32 paused, s32 mode) {
     s32 hold = -(paused != mode);
 
+#ifdef PORT
+    if (s_endless.results) {
+        return;
+    }
+#endif
     Hud_DrawStartSign(w, &r->startSign, hold);
     Hud_DrawCheckpoint(w, 1, &r->checkpointSign, hold, 0);
     Hud_DrawEndMenu(w, &r->endSign, hold);

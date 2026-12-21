@@ -8,7 +8,7 @@ char *port_challenge_text(s32 course, s32 n);
 
 static struct { s32 show, before, now; } s_challenges; /* show: the run is over */
 
-#define CHALLENGES_COUNT (g_SetupBlock.noRecords == 0 && g_RaceStage == 2 && g_Race->course >= 0 && g_Race->course < 10)
+#define CHALLENGES_COUNT (g_SetupBlock.noRecords == 0 && !port_endless() && g_RaceStage == 2 && g_Race->course >= 0 && g_Race->course < 10)
 
 static void _challenges_begin(void) {
     memset(&s_challenges, 0, sizeof(s_challenges));
