@@ -19,7 +19,7 @@ enum { MUSIC_NEW = 1, MUSIC_ALL, MUSIC_EUROPE }; /* opt_race_music, 0 = the game
 enum { TITLE_OWN, TITLE_JAPAN, TITLE_EUROPE }; /* opt_title */
 
 extern int opt_metres, opt_title; /* cb2.ini */
-extern int opt_menu_music, opt_race_music, opt_ks_voices, opt_ks_loading, opt_ks_movies; /* cb2.ini */
+extern int opt_menu_music, opt_race_music, opt_ks_voices, opt_ks_loading, opt_ks_menus, opt_ks_movies; /* cb2.ini */
 
 void ks_start(void);              /* disc.c: look for the disc */
 int ks_there(void);

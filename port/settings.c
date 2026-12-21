@@ -66,7 +66,7 @@ int opt_smooth_edges = 1;                                   /* the same */
 int opt_hd_pictures = 1, opt_save_pictures;                 /* the same, and hd_pictures.c */
 int opt_fast_forward = 4;                                   /* platform.c: how many times faster, less 2 */
 int opt_playlist, opt_playlist_menus, opt_playlist_mix;     /* music.c */
-int opt_menu_music = 1, opt_race_music = 3, opt_ks_voices = 1, opt_ks_loading = 2, opt_ks_movies; /* killing_session.c */
+int opt_menu_music = 1, opt_race_music = 3, opt_ks_voices = 1, opt_ks_loading = 2, opt_ks_menus, opt_ks_movies; /* killing_session.c */
 int opt_title;                                              /* the same: the disc that the title screen is from */
 int opt_metres = 1;                                         /* units.c */
 int opt_smooth_moves = 1;                                    /* smooth_moves.c */
@@ -133,6 +133,7 @@ Setting settings[] = {
     {"killing_session_voices", &opt_ks_voices, yes_no, 0, 0},
     {"killing_session_loading", &opt_ks_loading, WHICH_DISC, 0, 0},
     {"title_screen", &opt_title, "cool_boarders_2,killing_session,europe", 0, 0},
+    {"killing_session_menus", &opt_ks_menus, yes_no, 0, 0},
     {"killing_session_movies", &opt_ks_movies, yes_no, 0, 0},
     {"skip_loading", &skip_loading, yes_no, 0, 0},
     {"skip_intro", &skip_intro, yes_no, 0, 0},

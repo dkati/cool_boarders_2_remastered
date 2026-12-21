@@ -32,7 +32,7 @@ game shows a window that opens this folder, and begins when the disc is there. [
 **Features**
 
 - ✅ Runs on Windows from your own disc image, no emulator. Keyboard, PlayStation, Xbox and other controllers, fast forward, save state in the pause menu and no loading times
-- ✅ The American, Japanese and European versions in one: their boards, music, sounds and title screens
+- ✅ The American, Japanese and European versions in one: their boards, music, sounds, title screens and the Japanese graffiti menus
 - ✅ ALL RIDERS, ALL BOARDS and ALL OUTFITS in every mode (competition, free ride, half pipe, big air; Master is still Yaggi only). Jicchi, Nick and Kelly are won in the competition in hard mode
 - ✅ [The workshop](#the-workshop): your own boards (up to 12 for each style), jackets and pants for every rider with your own pictures and logos, all sharable; your own music next to the game's songs; every setting and unlockable ([see the picture](#pictures))
 - ✅ New tricks for every rider: four grabs (Japan Air, Rocket Air, Roast Beef, Crail), Nose Press, Tail Press and Butter 360 on the snow, and Rodeo and Cork spins up to Triple Rodeo and Double Cork in big air (in the half pipe too). The workshop's Guide shows them all ([see the picture](#pictures))
@@ -190,7 +190,7 @@ it is in the workshop, in the tab **Settings**.
 
 The disc image of the European version goes into the same folder, for its music and
 its title screen. The music then plays in place of the game's own; **Music and voices** in the same tab changes that. The title
-screen of each version is under **Menus and videos**.
+screen of each version and the graffiti menus of Killing Session (**Japanese menu pictures**) are under **Menus and videos**.
 
 </details>
 

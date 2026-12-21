@@ -81,6 +81,7 @@ void port_own_ring_hide(void);
 /* port/killing_session.c: the other disc's boards, 6 more of each style, and the other discs' songs. g_OtherBoard: the
    board being chosen is one of them */
 s32 port_other_boards(void);
+s32 port_other_menus(void);
 s32 port_metres(void); /* port/units.c */
 void port_unit_labels(void);
 s32 port_other_board(s32 player);
@@ -1318,8 +1319,11 @@ static void _set_box(s16 *box, s32 x, s32 y, s32 w, s32 h) {
 }
 
 #ifdef PORT
+/* The words BOARDER and BOARD are larger in the pictures of the other disc */
+#define OTHER_MENUS port_other_menus()
 #define METRES(feet) (port_metres() ? ((feet) * 3 + 5) / 10 : (feet))
 #else
+#define OTHER_MENUS 0
 #define METRES(feet) (feet)
 #endif
 
@@ -1337,6 +1341,10 @@ static POLY_FT4 *_fly_title(POLY_FT4 **cur, void *p, s32 cy, s32 v0, s32 u1, s32
 }
 
 static POLY_FT4 *_boarder_word(void *p) {
+    if (OTHER_MENUS) {
+        _set_box(g_RiderWordBox, -0x9C, -0x78, 0x78, 0x60);
+        return _fly_title(&g_RiderPicture, p, 0x1C2, 0, 0x77, 0x5F);
+    }
     _set_box(g_RiderWordBox, -0x9C, -0x68, 0x78, 0x20);
     return _fly_title(&g_RiderPicture, p, 0x1C2, 0, 0x77, 0x1F);
 }
@@ -1918,6 +1926,9 @@ void *RiderSelect_DrawWord(DrawTable *ot, void *p, s32 x, s32 y, s16 state) {
     d = grow[g_RiderWordStep];
     q = _menu_pic(&g_RiderPicture, p, 1, 0x1C0, 0x100, 0x300, 0x1C2, on ? 0x7F : state == 11 ? 0x32 : 0x4C);
     MENU_PIC(q, 0, 0, 0x77, 0x1F, x - (d + 0xA0), y - (d + 0x78), x + d - 0x28, y + d - 0x58);
+    if (OTHER_MENUS) {
+        MENU_PIC(q, 0, 0, 0x77, 0x5F, x - (d + 0xA0), y - (d + 0x88), x + d - 0x28, y + d - 0x28);
+    }
     return _menu_add(ot, q, on ? 0x1FF9 : 0x1FFB);
 }
 #else
@@ -3222,6 +3233,10 @@ static POLY_FT4 *_board_word(DrawTable *ot, s16 state) {
     q->u1 = q->u3 = 0x77;
     q->v0 = q->v1 = 0x28;
     q->v2 = q->v3 = 0x47;
+    if (OTHER_MENUS) {
+        q->v0 = q->v1 = 0x60;
+        q->v2 = q->v3 = 0x8F;
+    }
     return q;
 }
 
@@ -3230,6 +3245,10 @@ static void _board_box(void) {
     g_BoardWordBox[1] = -0x35;
     g_BoardWordBox[2] = 0x78;
     g_BoardWordBox[3] = 0x20;
+    if (OTHER_MENUS) {
+        g_BoardWordBox[1] = -0x3D;
+        g_BoardWordBox[3] = 0x30;
+    }
 }
 #endif
 
@@ -3390,6 +3409,11 @@ static s32 _fly_board(DrawTable *ot, void *p, s16 back) {
     POLY_FT4 *q = _fly_title(&g_BoardPicture, p, 0x1C3, 0x28, 0x77, 0x47);
 
     _set_box(g_BoardWordBox, -0x90, -0x60, 0x78, 0x20);
+    if (OTHER_MENUS) {
+        q->v0 = q->v1 = 0x60;
+        q->v2 = q->v3 = 0x8F;
+        _set_box(g_BoardWordBox, -0x90, -0x68, 0x78, 0x30);
+    }
     return FlyingWord_Move(ot, g_BoardWordBox, back, 2, q);
 }
 
@@ -3881,6 +3905,9 @@ void *BoardSelect_DrawWord(DrawTable *ot, void *p, s32 x, s32 y, s16 state) {
     d = grow[g_BoardWordStep];
     q = _menu_pic(&g_BoardPicture, p, 1, 0x1C0, 0x100, 0x300, 0x1C3, on ? 0x7F : state == 11 ? 0x32 : 0x4C);
     MENU_PIC(q, 0, 0x28, 0x77, 0x47, x - (d + 0xA0), y - (d + 0x78), x + d - 0x28, y + d - 0x58);
+    if (OTHER_MENUS) {
+        MENU_PIC(q, 0, 0x60, 0x77, 0x8F, x - (d + 0xA0), y - (d + 0x80), x + d - 0x28, y + d - 0x50);
+    }
     return _menu_add(ot, q, on ? 0x1FF9 : 0x1FFB);
 }
 #else
@@ -4301,6 +4328,9 @@ void *BoardSelect_DrawFrame(DrawTable *ot, void *p, s16 state);
 void *BoardSelect_DrawFrame(DrawTable *ot, void *p, s16 state) {
     POLY_FT4 *q;
 
+    if (OTHER_MENUS) { /* those pictures have no such logo */
+        return p;
+    }
     q = _menu_pic(&g_BoardPicture, p, 1, 0x1C0, 0x100, 0x300, 0x1D5, _board_shade(state));
     MENU_PIC(q, 0, 0x48, 0x7F, 0x87, 0x10, -0x68, 0x90, -0x28);
     return _menu_add(ot, q, 5);

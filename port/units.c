@@ -10,6 +10,7 @@
 int cd_read_file(const char *name, u8 *out, u32 max);    /* cdrom.c: size, or -1 */
 void gpu_load(int x, int y, int w, int h, const u16 *p); /* gpu.c */
 void gpu_store(int x, int y, int w, int h, u16 *p);
+s32 port_other_menus(void);
 
 typedef struct { int x, y, w, h; } Area; /* in words of the video memory, each 4 points */
 static const Area race_labels = {0x180, 0, 0x1A, 70}, pipe_labels = {0x1B0, 4, 4, 122}, speed_unit = {0x16A, 0x190, 6, 16};
@@ -30,6 +31,24 @@ static void load_part(const u8 *file, int size, const Area *a)
         gpu_load(a->x, a->y, a->w, a->h, part);
         return;
     }
+}
+
+/* mode_sel.c: part (x, y, w, h) of the American menu's pictures, from their file: with the Japanese pictures in the
+ * video memory (killing_session_menus) the letters of TIME, TRICK, CUPS and ENDLESS come from here. 1 = there */
+s32 port_american_menu(s32 x, s32 y, s32 w, s32 h, u16 *to)
+{
+    enum { MAX = 0x80100, HEAD = 20, WIDE = 512 };
+    static u8 *file;
+    static int size;
+    if (!file) {
+        file = big_buffer(MAX);
+        size = cd_read_file("\\TITLE\\MODE_SEL.FBD;1", file, MAX);
+    }
+    if (size < HEAD + WIDE * 512 * 2 || x < WIDE || x + w > 2 * WIDE || y + h > 512)
+        return 0;
+    for (int k = 0; k < h; k++)
+        memcpy(to + k * w, file + HEAD + ((y + k) * WIDE + x - WIDE) * 2, (size_t)w * 2);
+    return 1;
 }
 
 static int point(const u16 *part, int w, int x, int y) { return part[y * w + x / 4] >> x % 4 * 4 & 15; }
@@ -62,7 +81,7 @@ void port_unit_labels(void)
     enum { MAX = 0xB0100 };
     static const char name[] = "\\TITLE\\MAIN_SEL.FBD;1";
     static u8 *file;
-    if (!opt_metres)
+    if (opt_metres == port_other_menus())
         return;
     if (opt_metres && !ks_there()) {
         static const u8 pipe_lines[4] = {4, 51, 75, 101};
@@ -73,7 +92,7 @@ void port_unit_labels(void)
     }
     if (!file)
         file = big_buffer(MAX);
-    int size = cd_read_second(name, file, MAX); /* the Japanese disc's: in metres */
+    int size = opt_metres ? cd_read_second(name, file, MAX) : cd_read_file(name, file, MAX);
     if (size > 20) {
         load_part(file, size, &race_labels);
         load_part(file, size, &pipe_labels);

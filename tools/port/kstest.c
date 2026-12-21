@@ -99,18 +99,19 @@ static void units(void)
         load_all("\\TITLE\\MAIN_SEL.FBD;1", i);
         memcpy(right[i], vram, sizeof vram);
     }
-    for (int i = 0; i < 3; i++) { /* 0: feet, 1: metres, 2: metres with one disc */
+    for (int i = 0; i < 5; i++) { /* 0, 1: feet, 2, 3: metres; odd: the other menus; 4: metres with one disc */
         char name[60];
         int good = 1;
-        there = i < 2;
-        opt_metres = i > 0;
-        load_all("\\TITLE\\MAIN_SEL.FBD;1", 0);
+        there = i < 4;
+        opt_metres = i > 1;
+        opt_ks_menus = i & 1;
+        load_all("\\TITLE\\MAIN_SEL.FBD;1", i & 1);
         port_unit_labels();
         for (int y = 0; y < 70; y++)
             good &= !memcmp(&vram[y][0x180], &right[opt_metres][y][0x180], 0x1A * 2);
         for (int y = 4; y < 126; y++)
             good &= !memcmp(&vram[y][0x1B0], &right[opt_metres][y][0x1B0], 8);
-        check("labels of the figures", i == 2 || good);
+        check("labels of the figures", i == 4 || good);
         snprintf(name, sizeof name, "build/kstest/race_labels%d.ppm", i);
         save16(name, 0x180, 0, 104, 70, 0x300, 0x1D4);
         snprintf(name, sizeof name, "build/kstest/pipe_labels%d.ppm", i);
@@ -170,11 +171,11 @@ int main(void)
         "\\SOUND\\CS\\TM.VB;1", "\\ETC\\CB2T1A.FBD;1", "\\ETC\\CB2T2A.FBD;1", "\\MOVIE\\OPMOVIEA.STR;1",
         "\\MOVIE\\SBCMOVA.STR;1", "\\MOVIE\\STAFFA.STR;1", "\\TITLE\\MODE_SEL.FBD;1", "\\TITLE\\MAIN_SEL.FBD;1",
         "\\SOUND\\ETC\\SEL_VO.VB;1", "\\SOUND\\SBC\\SBC1SE.VB;1", "\\SOUND\\CS\\SEHP.VB;1"};
-    opt_ks_movies = 1;
+    opt_ks_menus = opt_ks_movies = 1;
     static u8 loc[0x20];
     for (unsigned i = 0; i < sizeof names / sizeof names[0]; i++) {
         u8 raw[RAW];
-        int other = i < 10; /* the menus' files are the American ones now */
+        int other = i < 13;
         u32 lba;
         pc_CdSearchFile((u32)(uintptr_t)loc, names[i]);
         lba = cd_loc_to_lba((u32)(uintptr_t)loc);
@@ -195,7 +196,7 @@ int main(void)
                 all &= offsets[k] < offsets[k + 1];
         }
     }
-    check("offsets of the sounds", size == EXE_SIZE && n == 41 && all); /* not the menu voices */
+    check("offsets of the sounds", size == EXE_SIZE && n == 42 && all);
     static const u8 want[] = {22, 23, 26, 27, 28, 29, 30, 31, 32, 33, 34, 0, 14, 35, 37, 38, 39, 40, 36};
     static const s16 tracks[] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 0, 0, 14, 15, 16, 17, 18, 19};
     int right = 1;

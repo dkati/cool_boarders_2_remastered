@@ -123,7 +123,9 @@ tables and GTE instructions are handled.
   ordinary C functions that use the pieces above.
 - **Other discs** (`port/killing_session.c`):
   - Killing Session's sectors come after those of the game's disc, and `ks_name` says which files are read from it.
-    Its graffiti menu pictures are not used: their main menu has no room for the competition's two rows.
+    Its menu pictures (setting `killing_session_menus`) have their titles at other places; their tables are next to
+    the game's own in `mode_sel.c` and `main_sel.c` (`port_other_menus`). Its SBC has only NEW and LOAD, so TIME,
+    TRICK, CUPS and ENDLESS are on a panel beside it when it is open (`_other_rows`).
   - The European disc gives its songs (the game's tunes 26 to 40) and its title screen.
 
 **3. Swap-in:** every function in `src/`, including those inside `#ifdef NON_MATCHING`, replaces its recompiled

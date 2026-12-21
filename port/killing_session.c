@@ -87,6 +87,8 @@ const char *ks_name(const char *name)
         {"\\SOUND\\SBC\\SBC2ND", NULL, &opt_ks_voices},   {"\\SOUND\\CS\\HP", NULL, &opt_ks_voices},
         {"\\SOUND\\CS\\TM", NULL, &opt_ks_voices},        {"\\ETC\\CB2T1A.FBD", "\\ETC\\CB2T1.FBD;1", &title},
         {"\\ETC\\CB2T2A.FBD", "\\ETC\\CB2T2.FBD;1", &title},
+        {"\\TITLE\\MODE_SEL.FBD", NULL, &opt_ks_menus},     {"\\TITLE\\MAIN_SEL.FBD", NULL, &opt_ks_menus},
+        {"\\SOUND\\ETC\\SEL_VO", NULL, &opt_ks_menus},
         {"\\MOVIE\\OPMOVIEA.STR", "\\MOVIE\\OPMOVIE.STR;1", &opt_ks_movies},
         {"\\MOVIE\\SBCMOVA.STR", "\\MOVIE\\SBCMOV.STR;1", &opt_ks_movies},
         {"\\MOVIE\\STAFFA.STR", "\\MOVIE\\STAFF.STR;1", &opt_ks_movies},
@@ -111,14 +113,21 @@ void port_title_picture(u8 *image, s32 link)
     memcpy(image + COLOURS, file + COLOURS + 8 * WIDE, WIDE * HIGH);
 }
 
+/* For the menus: their pictures are those of the other disc, with titles of another form */
+s32 port_other_menus(void)
+{
+    return there && opt_ks_menus;
+}
+
 /* ---- for the game's sound.c ------------------------------------------------------ */
 /* Where the sounds of file n (g_SoundFiles) are in it: the other disc's program has the same table */
 s32 port_sound_offsets(s32 n, s32 *offsets, s32 count)
 {
     s32 entry[4]; /* file, offsets, count, pitch */
     u32 from;
+    int menus = n == 3 && opt_ks_menus; /* SEL_VO */
     int races = opt_ks_voices && ((n >= 5 && n <= 26) || (n >= 28 && n <= 38) || (n >= 43 && n <= 50));
-    if (!there || n < 0 || n >= (s32)SOUND_FILE_COUNT || !races)
+    if (!there || n < 0 || n >= (s32)SOUND_FILE_COUNT || !(menus || races))
         return 0;
     memcpy(entry, exe + SOUND_FILES + n * 16, sizeof entry);
     from = (u32)entry[1] - EXE_BASE;

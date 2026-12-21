@@ -17,7 +17,7 @@
 #include "../port/discs.h"
 #include "../port/graphics_cards.h"
 
-extern int opt_graphics, opt_playlist, opt_playlist_menus, opt_menu_music, opt_race_music, opt_ks_loading, opt_title; /* port/settings.c */
+extern int opt_graphics, opt_playlist, opt_playlist_menus, opt_menu_music, opt_race_music, opt_ks_menus, opt_ks_loading, opt_title; /* port/settings.c */
 
 enum { NAV = 10, FIRST = 100, DISC_PICK = 400, STANDARD, DISC_CHECK, NAME_BOX, CARD_BOX, MOST = 80 };
 enum { PICTURE, GAME, WEATHER, TIME, SOUND, VOLUME, LOOKS, START, DISCS, OTHER, GROUPS };
@@ -98,6 +98,7 @@ static const struct { const char *name; int group; const wchar_t *text, *choices
     {"voice_volume", VOLUME, L"Announcer", NULL, L"The voice that calls out your tricks"},
     {"effect_volume", VOLUME, L"Sound effects", NULL, L"The board on the snow, landings, falls, the crowd and the menus' clicks"},
     {"title_screen", LOOKS, L"Title screen", NULL, L"The first picture of the game, with its name"},
+    {"killing_session_menus", LOOKS, L"Japanese menu pictures", NULL, L"The menus get the graffiti pictures of the Japanese version"},
     {"killing_session_loading", LOOKS, L"Loading pictures", L"American|Japanese|Both, at random",
      L"What you see while a race loads. The Japanese ones show a rider and how to do a trick"},
     {"killing_session_movies", LOOKS, L"Japanese videos", NULL,
@@ -188,7 +189,7 @@ static int usable(int i) /* can this setting do anything now? */
 static int has_shots(int setting)
 {
     const int *value = setting < 0 ? NULL : settings[setting].value;
-    return value && (value == &opt_title || value == &opt_ks_loading) && (shots[0][0] || shots[1][0]);
+    return value && (value == &opt_ks_menus || value == &opt_ks_loading) && (shots[0][0] || shots[1][0]);
 }
 
 static void find_shots(void) /* each time other loading pictures */
@@ -229,10 +230,13 @@ static void draw_shot(Canvas *c, const uint32_t *shot, int x, int y, const wchar
 static void draw_shots(Canvas *c, const Row *q)
 {
     int x = q->at.left + px(16), y = q->at.top + q->high, step = shot_high * SHOT_W / SHOT_H + px(16);
-    if (settings[q->setting].value == &opt_title) {
-        const uint32_t *from = shots[opt_title][SHOT_TITLE] ? shots[opt_title][SHOT_TITLE] : shots[0][SHOT_TITLE];
-        if (from)
-            draw_shot(c, from, x, y, L"Title screen", 0);
+    if (settings[q->setting].value == &opt_ks_menus) {
+        int other = opt_ks_menus && second && shots[1][0];
+        const uint32_t *from[2] = {shots[opt_title][SHOT_TITLE] ? shots[opt_title][SHOT_TITLE] : shots[0][SHOT_TITLE], shots[other][SHOT_MENU]};
+        static const wchar_t *const names[2] = {L"Title screen", L"Main menu"};
+        for (int i = 0; i < 2; i++)
+            if (from[i])
+                draw_shot(c, from[i], x + i * step, y, names[i], 0);
         return;
     }
     static const wchar_t *const names[2][2] = {{L"American", L"Japanese"}, {L"American, not shown", L"Japanese, not shown"}};

@@ -8,6 +8,12 @@ What is new in the game and the workshop, newest first.
 - **The title you are on** has snow on its letters and white paint behind it.
 - The paint is in the game itself. With HD textures it is finer: the files named "menu stroke", "menu splash", "menu snow" and "menu slash".
 
+## The Japanese graffiti menus
+
+- **The menus of Killing Session** are back, with its disc: SBC, ONE MAKE, FREE RIDE and HALFPIPE as graffiti, and RIDER, COURSE and BOARD too.
+- **TIME, TRICK, CUPS and ENDLESS:** open SBC, and they are on a panel beside it. Up and down choose, NEW and LOAD are in the balloon.
+- **Switch:** workshop, **Settings**, **Menus and videos**, **Japanese menu pictures**. In `cb2.ini`: `killing_session_menus`. Off by default.
+
 ## Endless
 
 **COMPETITION**, **ENDLESS** (beside CUPS): one course after the other against one clock.

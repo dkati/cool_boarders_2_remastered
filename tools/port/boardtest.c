@@ -354,10 +354,11 @@ static void check_discs(HWND all, HWND set)
     disc_says(all, set, good, L"Damaged: track 17. ", L"Missing: tracks 7, 12. Wrong size: track 16. ", "discs_bad.bmp");
 }
 
-/* The pictures of the title and the loading pictures; the loading picture that is not chosen is faded */
+/* The pictures of the menus change with their switch, and the loading picture that is not chosen is faded */
 static void check_shots(HWND all, HWND set)
 {
     static uint32_t shot[2][SHOT_W * SHOT_H];
+    HWND menus = GetDlgItem(set, setting_id("killing_session_menus"));
     static uint32_t title[SHOT_W * SHOT_H];
     int second = discs[DISC_JAPAN].tracks != 0, europe = discs[DISC_EUROPE].tracks != 0, n = 0, id = setting_id("title_screen");
     CHECK(shot_make(title, SHOT_TITLE, 2, 7) == europe && !shot_make(shot[0], SHOT_MENU, 2, 7));
@@ -373,6 +374,7 @@ static void check_shots(HWND all, HWND set)
     pump(100);
     uint32_t *before = on_screen(set, &n), *after;
     window_picture(all, "shots0.bmp");
+    SendMessageW(menus, BM_CLICK, 0, 0);
     choose(set, setting_id("killing_session_loading"), 0);
     pump(400);
     after = on_screen(set, &n);
@@ -380,6 +382,7 @@ static void check_shots(HWND all, HWND set)
     CHECK(before && after && (!second || memcmp(before, after, (size_t)n)));
     free(before);
     free(after);
+    SendMessageW(menus, BM_CLICK, 0, 0);
     choose(set, setting_id("killing_session_loading"), 2);
     choose(set, id, second + europe);
     CHECK(!europe || in_file("cb2.ini", "title_screen=europe") == 1);
