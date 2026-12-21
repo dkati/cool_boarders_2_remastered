@@ -1,7 +1,7 @@
 #!/bin/sh
 # make clean: delete what was built for Windows. make distclean (clean.sh all): also the PS1 build and what splat made
 # from the disc. Nothing of the player's is in these places.
-# release/ too: only the zips of make release, of any version, and dkatis_test_files.zip stay in it.
+# release/ too, with the zips of make release: only dkatis_test_files.zip stays in it.
 set -e
 cd "$(dirname "$0")/.."
 if [ "$1" = all ]; then
@@ -16,5 +16,5 @@ else
 fi
 find tools -name __pycache__ -prune -exec rm -rf {} +
 rm -rf __pycache__
-sh tools/clean_release.sh release "CB2-Remaster-*.zip" "hd_textures *.zip"
+sh tools/clean_release.sh release
 echo "clean"
