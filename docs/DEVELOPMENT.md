@@ -292,8 +292,8 @@ python tools/hd/make_hd.py [menus] [riders] [rivals] [courses] [dump]
   fingerprint of the strip; `video.c` maps each slice into it. `python tools/hd/skies.py` cuts the 15 skies from the disc
   into `textures/dump/skies`, named `KEY sky SHEET.png`, ready to make finer.
 - **Riders and clothes** have their own fingerprint, of the points and the palette in VRAM (`port/own_clothes.c`).
-- **Folders:** every folder inside `textures` is looked into, except `textures/dump`. Keep only one file for each
-  fingerprint: with two, which one is used is not fixed.
+- **Folders:** every folder inside `textures` is looked into, except `textures/dump`. With two files for one
+  fingerprint, the one directly in `textures` wins over one in a folder inside it.
 - **When:** pictures are loaded when the game starts using them, so restart the game after changing one. A course's
   pieces are read while it loads, not when they first come into view, so the race does not stutter.
 - **One file, several places:** the fingerprint is of the PS1 picture, so where the game shows the same picture twice,

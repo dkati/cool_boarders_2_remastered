@@ -10,7 +10,8 @@
  * that of the whole piece, so it fits only where the game has those pictures.
  * A picture the game draws in pieces side by side (the title screens: two halves) can be one file: its name has the
  * fingerprints of the pieces from left to right with + between ("5171279f2e4ac396+8f08eb512a187bcf killing.png"), and
- * each piece is cut from it, all as wide. */
+ * each piece is cut from it, all as wide.
+ * With two files for one picture, the one nearer to textures itself wins over one in a folder in it. */
 #define INITGUID
 #define COBJMACROS
 #include <windows.h>
@@ -27,6 +28,7 @@ typedef struct {
     u64 key;
     wchar_t *path;
     int part, parts; /* of a file with the pieces side by side: which, of how many (else 0 of 1) */
+    int depth;       /* folders below textures */
     int bad;         /* it could not be read */
 } Found;
 static Found *found;
@@ -62,7 +64,7 @@ static IWICImagingFactory *factory(void)
 
 static int hex(wchar_t c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
 
-static void add(u64 key, const wchar_t *path, int part, int parts)
+static void add(u64 key, const wchar_t *path, int part, int parts, int depth)
 {
     if (found_count == found_room) {
         int room = found_room ? found_room * 2 : 256;
@@ -71,7 +73,7 @@ static void add(u64 key, const wchar_t *path, int part, int parts)
             return;
         found = more, found_room = room;
     }
-    found[found_count++] = (Found){key, _wcsdup(path), part, parts, 0};
+    found[found_count++] = (Found){key, _wcsdup(path), part, parts, depth, 0};
 }
 
 /* A place in the name (after @), if there is one */
@@ -132,7 +134,7 @@ static void look_in(const wchar_t *dir, int depth)
             c++;
         }
         for (int k = 0; k < parts; k++)
-            add(keys[k], path, k, parts);
+            add(keys[k], path, k, parts, depth);
         if (parts == 1)
             add_place(c);
     } while (FindNextFileW(h, &d));
@@ -147,8 +149,10 @@ static int by_place(const void *a, const void *b)
 
 static int by_key(const void *a, const void *b)
 {
-    u64 x = ((const Found *)a)->key, y = ((const Found *)b)->key;
-    return x < y ? -1 : x > y;
+    const Found *x = a, *y = b;
+    if (x->key != y->key)
+        return x->key < y->key ? -1 : 1;
+    return x->depth != y->depth ? x->depth - y->depth : _wcsicmp(x->path, y->path);
 }
 
 /* What is in the folder now */
@@ -160,6 +164,14 @@ void hd_look(void)
     looked = 1;
     look_in(FOLDER, 0);
     qsort(found, (size_t)found_count, sizeof *found, by_key);
+    int kept = 0;
+    for (int i = 0; i < found_count; i++) { /* the first of each picture */
+        if (kept && found[kept - 1].key == found[i].key)
+            free(found[i].path);
+        else
+            found[kept++] = found[i];
+    }
+    found_count = kept;
     qsort(places, (size_t)place_count, sizeof *places, by_place);
     if (found_count)
         fprintf(stderr, "hd pictures: %d in textures\n", found_count);
