@@ -40,6 +40,7 @@ game shows a window that opens this folder, and begins when the disc is there. [
 - ✅ Four cups (sunny, night, snow, rain): five random courses each, tricks and time together. Win all four for ice clothes, a neon board and coloured snow spray and tracks
 - ✅ Endless: all ten courses in random order as one long ride against one clock. Checkpoints and tricks win you time. Ten courses in one run unlock Gray
 - ✅ Three challenges on each course. All three win the course's own board, ten in all
+- ✅ Your progress in percent on the main menu ([from 0% to 100%](docs/100_PERCENT.md))
 - ✅ Half pipe list of your tricks (the latest in green, FS and BS spins apart, since the judges mark down a trick done twice in a row), and the FAKIE sign in every camera view
 - ✅ Weather for each of the ten courses: sunny, light snow, heavy snow or rain, or a new one for every race. For looks and sounds only: speed and records stay the same ([see the picture](#pictures)). The time of day too: day, sunset with a low sun, or night with a moon and stars. The boards' tracks stay in the snow for the whole race, the rivals' too
 - ✅ Feet and miles or metres and kilometres. OPTIONS in the main menu: the records, the challenges, the colours won with the cups, and clearing the memory card to start over

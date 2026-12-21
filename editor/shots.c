@@ -6,6 +6,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+typedef int8_t s8;
+typedef uint8_t u8;
+typedef int16_t s16;
+typedef uint16_t u16;
+typedef int32_t s32;
+#include "../port/menu_look.h"
+
 enum { HEAD = 20, SECTOR = 2048, COLOURS = 512, MENU = 524308, MENU_FILE = 699356, TITLE = 77332, TITLE_EUROPE = TITLE + 16 * SHOT_W };
 static int get2(const uint8_t *p) { return p[0] | p[1] << 8; }
 static size_t get4(const uint8_t *p) { return (size_t)get2(p) | (size_t)get2(p + 2) << 16; }
@@ -25,24 +32,25 @@ static void whole(uint32_t *out, int x, const uint8_t *p, int wide)
 typedef struct {
     short deep, quarter, px, py, cx, cy, u0, v0, u1, v1, x0, y0, x1, y1;
 } Part;
-enum { DARK = 1, ALWAYS, CHOSEN }; /* half transparent; solid, but not in the light; in the light */
+enum { DARK = 1, ALWAYS, CHOSEN, /* half transparent; solid, but not in the light; in the light */
+       WORD_LIT = 0x5C, WORD_DIM = 0x55, TITLE_DIM = 0x58 }; /* solid, and how bright */
 typedef struct {
     int how;
     Part p;
 } Drawn;
 
-static const Drawn american[] = {
-    {DARK, {0, 0, 0x200, 0x100, 0x300, 0x1C3, 0, 0, 0x7F, 0x17, -0x80, -0x42, 0, -0x2A}}, /* free style */
-    {DARK, {0, 0, 0x240, 0x100, 0x380, 0x1C8, 0xD0, 0x30, 0xE7, 0x41, 0x21, -0x3D, 0x39, -0x2B}},
-    {DARK, {0, 0, 0x280, 0x100, 0x390, 0x1C8, 0, 0x70, 0x17, 0x81, 0x3B, -0x3D, 0x53, -0x2B}},
-    {DARK, {0, 0, 0x200, 0, 0x300, 0x1C4, 0, 0xB0, 0x6F, 0xC7, -0x80, -6, -0x10, 0x12}}, /* half pipe */
-    {DARK, {0, 0, 0x240, 0x100, 0x300, 0x1C2, 0, 0x60, 0x57, 0x77, -0x80, -0x24, -0x28, -0xC}}, /* big air */
-    {DARK, {0, 0, 0x280, 0, 0x340, 0x1C8, 0xB8, 0x90, 0xFF, 0xA7, -0xA, -0x1F, 0x3E, -7}},
-    {DARK, {0, 0, 0x200, 0x100, 0x350, 0x1C8, 0xA8, 0xD0, 0xEF, 0xE7, 0x44, -0x1F, 0x8C, -7}},
-    {ALWAYS, {0, 0, 0x200, 0x100, 0x310, 0x1C8, 0x70, 0xD0, 0xA7, 0xEF, 0x20, -0x5B, 0x58, -0x3B}}, /* competition */
-    {ALWAYS, {0, 0, 0x280, 0x100, 0x320, 0x1C8, 0x30, 0x70, 0x67, 0x8F, 0x51, -0x5B, 0x89, -0x3B}},
-    {CHOSEN, {0, 0, 0x280, 0, 0x300, 0x1C1, 0, 0, 0x97, 0x17, -0x80, -0x60, 0x18, -0x48}},
+static const Drawn american[] = { /* the titles and words that are the disc's; its paint and the blue words: american_menu */
+    {TITLE_DIM, {0, 0, 0x200, 0x100, 0x300, 0x1C3, 0, 0, 0x7F, 0x17, -129, -62, -22, -42}}, /* free style */
+    {WORD_DIM, {0, 0, 0x240, 0x100, 0x380, 0x1C8, 0xD0, 0x30, 0xE7, 0x41, -8, -58, 9, -45}},
+    {WORD_DIM, {0, 0, 0x280, 0x100, 0x390, 0x1C8, 0, 0x70, 0x17, 0x81, 13, -58, 32, -45}},
+    {TITLE_DIM, {0, 0, 0x240, 0x100, 0x300, 0x1C2, 0, 0x60, 0x57, 0x77, -109, -36, -35, -16}}, /* big air */
+    {WORD_DIM, {0, 0, 0x280, 0, 0x340, 0x1C8, 0xB8, 0x90, 0xFF, 0xA7, -21, -35, 39, -13}},
+    {WORD_DIM, {0, 0, 0x200, 0x100, 0x350, 0x1C8, 0xA8, 0xD0, 0xEF, 0xE7, 46, -36, 106, -13}},
+    {TITLE_DIM, {0, 0, 0x200, 0, 0x300, 0x1C4, 0, 0xB0, 0x6F, 0xC7, -91, -12, 3, 9}}, /* half pipe */
+    {CHOSEN, {0, 0, 0x280, 0, 0x300, 0x1C1, 0, 0, 0x97, 0x17, -141, -98, -15, -80}}, /* competition */
     {0, {0}}};
+static const Part new_load[2] = {{0, 0, 0x200, 0x100, 0x310, 0x1C8, 0x70, 0xD0, 0xA7, 0xEF, 0, 0, 0, 0},
+                                 {0, 0, 0x280, 0x100, 0x320, 0x1C8, 0x30, 0x70, 0x67, 0x8F, 0, 0, 0, 0}};
 static const Drawn japanese[] = {
     {DARK, {0, 0, 0x200, 0x100, 0x370, 0x1C8, 0, 0xD0, 0x3F, 0xFF, 97, -3, 161, 45}}, /* free ride */
     {DARK, {0, 0, 0x240, 0x100, 0x360, 0x1C8, 0xD0, 0, 0xFF, 0x2F, 103, -36, 151, 12}},
@@ -107,7 +115,7 @@ static void part(uint32_t *out, const uint8_t *m, const Part *p, int x, int y, i
 static void parts(uint32_t *out, const uint8_t *m, const Drawn *d, int dark)
 {
     for (; d->how; d++) /* the chosen one is a little larger */
-        part(out, m, &d->p, 0, 0, d->how == CHOSEN ? 8 : 0, d->how == CHOSEN ? 127 : dark, d->how == DARK);
+        part(out, m, &d->p, 0, 0, d->how == CHOSEN ? 8 : 0, d->how == CHOSEN ? 127 : d->how >= WORD_DIM ? d->how : dark, d->how == DARK);
 }
 
 /* The first of the moving pictures on the television: the PS1's TIM, which names its places in the video memory */
@@ -125,7 +133,67 @@ static void television(uint8_t *m, const uint8_t *file, size_t size)
     }
 }
 
-static void main_menu(uint32_t *out, const uint8_t *m, int other)
+/* Points into the video memory, as LoadImage does it */
+static void put(uint8_t *m, int x, int y, int w, int h, const u16 *from)
+{
+    for (int i = 0; i < w * h; i++) {
+        uint8_t *to = m + HEAD + ((y + i / w) * MEMORY + x + i % w - FROM) * 2;
+        to[0] = (uint8_t)from[i], to[1] = (uint8_t)(from[i] >> 8);
+    }
+}
+
+static void paint(uint32_t *out, const uint8_t *m, const MenuPaint *q, int x, int y, int light, int see_through)
+{
+    Part p = {0, 0, (short)(PAINT_X + q->page * 0x40), PAINT_Y, PAINT_X, PAINT_Y + PAINT_H - 1, q->u, q->v, (short)(q->u + q->w - 1),
+              (short)(q->v + q->h - 1), (short)x, (short)y, (short)(x + q->w - 1), (short)(y + q->h - 1)};
+    part(out, m, &p, 0, 0, 0, light, see_through);
+}
+
+/* The American menu in the PC's look, COMPETITION chosen: the paint, the titles, and the rows TIME, TRICK, CUPS and ENDLESS */
+static void american_menu(uint32_t *out, uint8_t *m)
+{
+    static u16 pages[PAINT_W * PAINT_H], colours[16], word[MENU_WORD_H * ENDLESS_W / 4];
+    memset(pages, 0, sizeof pages);
+    _menu_paint_points(pages);
+    for (int i = 0; i < 16; i++)
+        colours[i] = (u16)memory(m, MENU_WORDS_CLUT_X + i, MENU_WORDS_CLUT_Y0);
+    _menu_blue(colours);
+    for (int i = 0; i < 3; i++)
+        for (int k = 0; k < 17 * s_word_from[i].w / 4; k++) {
+            int wide = s_word_from[i].w / 4;
+            s_word_points[i][k / wide][k % wide] = (u16)memory(m, s_word_from[i].x + k % wide, s_word_from[i].y + k / wide);
+        }
+    put(m, PAINT_X, PAINT_Y, PAINT_W, PAINT_H, pages);
+    put(m, MENU_WORDS_X, MENU_WORDS_CLUT_Y, 16, 1, colours);
+    for (int n = 0; n < 4; n++) {
+        int wide = n < 3 ? MENU_WORD_W : ENDLESS_W;
+        _menu_word(n, wide, word);
+        put(m, MENU_WORDS_X, n < 3 ? MENU_WORDS_Y + n * MENU_WORD_H : ENDLESS_Y, wide / 4, MENU_WORD_H, word);
+    }
+
+    for (int i = 0; i < 4; i++)
+        paint(out, m, &s_paint[i][PAINT_STROKE], s_paint[i][PAINT_STROKE].x, s_paint[i][PAINT_STROKE].y, 127, 1);
+    paint(out, m, &s_paint[0][PAINT_SPLASH], s_paint[0][PAINT_SPLASH].x, s_paint[0][PAINT_SPLASH].y, 127, 0);
+    parts(out, m, american, 0);
+    paint(out, m, &s_paint[0][PAINT_SNOW], s_paint[0][PAINT_SNOW].x, s_paint[0][PAINT_SNOW].y, 127, 0);
+    paint(out, m, &s_slash, -19, -58, 0x68, 0);
+    paint(out, m, &s_slash, -31, -34, 0x68, 0);
+    for (int n = 0; n < 4; n++) {
+        int wide = n < 3 ? MENU_WORD_W : ENDLESS_W, v = (n < 3 ? MENU_WORDS_Y + n * MENU_WORD_H : ENDLESS_Y) & 0xFF;
+        int x = n < 2 ? 4 : n == 2 ? 2 : 50, y = s_comp_y[n < 3 ? n : 2];
+        Part p = {0, 0, MENU_WORDS_X, MENU_WORDS_Y & 0x100, MENU_WORDS_X, MENU_WORDS_CLUT_Y, 0, (short)v, (short)(wide - 1),
+                  (short)(v + MENU_WORD_H - 1), (short)x, (short)y, (short)(x + wide * 7 / 10), (short)(y + 16)};
+        part(out, m, &p, 0, 0, 0, WORD_LIT, 0);
+        for (int i = 0; i < 2 && n < 2; i++) {
+            p = new_load[i];
+            p.x0 = s_comp_new[i][0], p.x1 = s_comp_new[i][1];
+            p.y0 = (short)(y - 1 - i), p.y1 = (short)(p.y0 + 26 + i);
+            part(out, m, &p, 0, 0, 0, WORD_LIT, 0);
+        }
+    }
+}
+
+static void main_menu(uint32_t *out, uint8_t *m, int other)
 {
     int dark = other ? 0x4C : 0x3F;
     part(out, m, &screen, 0, 0, 0, 127, 0);
@@ -133,7 +201,10 @@ static void main_menu(uint32_t *out, const uint8_t *m, int other)
     for (int i = 0; i < 20; i++)
         if (i < 10 || i % 5 == 0 || i % 5 == 4)
             part(out, m, &tile, i % 5 * 0x40, i / 5 * 0x30, 0, dark, 0);
-    parts(out, m, other ? japanese : american, dark);
+    if (other)
+        parts(out, m, japanese, dark);
+    else
+        american_menu(out, m);
     parts(out, m, below, dark);
 }
 

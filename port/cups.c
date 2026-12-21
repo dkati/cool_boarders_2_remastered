@@ -143,6 +143,21 @@ s32 port_prize_board(s32 n)       /* is board n of prize_boards.c won */
     return n < NEON_BOARDS ? port_cup_prizes() : opt_unlock_challenges || port_challenges_done(n - NEON_BOARDS) == 7;
 }
 
+/* ---- the progress on the main menu ------------------------------------------------------------
+ * The cups' and challenges' share of the 100 (_progress in src/ovl/mode_sel.c has the rest): 5 for each cup, 1 for each
+ * challenge. Only what is won: the unlock_ settings do not count */
+s32 port_progress(void)
+{
+    s32 sum = 0;
+    look();
+    for (int i = 0; i < CUPS; i++)
+        sum += (now.cups >> i & 1) * 5;
+    for (int i = 0; i < COURSES; i++)
+        for (int k = 0; k < 3; k++)
+            sum += now.challenges[i] >> k & 1;
+    return sum;
+}
+
 /* ---- the best run of ENDLESS (endless.c) ------------------------------------------------------ */
 void port_endless_best(EndlessBest *best, s32 set)
 {

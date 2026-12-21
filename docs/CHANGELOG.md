@@ -2,6 +2,11 @@
 
 What is new in the game and the workshop, newest first.
 
+## Progress
+
+- **Progress: xx%** at the bottom right of the main menu: how much of all there is to unlock you have won. [From 0% to 100%](100_PERCENT.md) lists it.
+- What you switch on in the workshop does not count, and clearing the memory card brings it back to 0%.
+
 ## The main menu's new look
 
 - **Paint on the wall:** a dark brush stroke behind every row, and a "/" between FREE STYLE, BIG AIR and their words. The titles stand like steps, with their words close to them.
