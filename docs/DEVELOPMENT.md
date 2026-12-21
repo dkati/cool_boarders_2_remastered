@@ -173,7 +173,7 @@ in the C declaration.
 
 - **A new setting** goes in the table in `port/settings.c` and gets its text in `editor/settings_page.c`. The game
   reads it through a small `port_...()` function there.
-- **A new feature players can see** goes in the README's list: ✅ done, 🟡 written but not tested yet.
+- **A new feature players can see** goes in the README's list with a ✅, once it was played.
 - **Save states** (`port/state.c`) hold the PS1's memory and the game's variables when the race began and at the pause.
   Loading starts the race again and puts back the second.
   - A state has no code addresses, so it survives new builds.
