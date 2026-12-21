@@ -24,6 +24,7 @@ Cool Boarders 2 - Killing Session, Japan (SLPS-00967)  not needed: more boards, 
 Cool Boarders 2, European version (SCES-00992)        not needed: more music, another title screen
 TXT
 if [ -d textures ]; then
+    echo "$version" > textures/version.txt # the main menu shows it (port/version.c)
     # the same as textures/ without dump: only changed pictures are copied, removed ones go
     MSYS2_ARG_CONV_EXCL='*' robocopy textures "$D\\textures" /MIR /XD dump /NFL /NDL /NJH /NJS /NP >/dev/null || [ $? -lt 8 ] ||
         { echo "copying textures failed"; exit 1; }

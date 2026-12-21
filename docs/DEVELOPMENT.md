@@ -88,6 +88,7 @@ The main files of `port/`:
 | `challenges.c`, `challenges.h` | The three challenges of each course (the run shows them with `src/ovl/shared/challenges.h`) |
 | `prize_boards.c` | The boards that are won, drawn in code |
 | `hd_pictures.c` | HD versions of the game's pictures from the folder `textures` |
+| `version.c` | The versions at the bottom left of the main menu: the game's from `VERSION`, the pictures' from `textures/version.txt`, which `make release` writes |
 | `sound.c`, `music.c` | Voices, CD music and movie sound; the player's playlist |
 | `discs.c`, `disc.c`, `cdrom.c` | Finding the discs and reading them |
 | `settings.c` | `cb2.ini`, shared with the workshop |
@@ -333,7 +334,8 @@ It builds both programs, then makes the folder `release/` if it is not there and
   goes from `release/textures/` too.
 - **Anything else in `release/` is left alone:** saves, `cb2.ini`, discs you put in to try it.
 - **Not needed in it:** `saves/`, `boards/` and `clothes/`. The game and the workshop make them when they need them.
-- **The version** in the read-me is the one in the file `VERSION`.
+- **The version** in the read-me and on the main menu is the one in the file `VERSION`. It is written into
+  `textures/version.txt` too, which is how the menu knows the version of the HD textures.
 - **It builds what is in your folder now**, committed or not.
 
 **To give it to someone:** zip `release/` without your discs, saves or `cb2.ini`, and send it through a file sharing

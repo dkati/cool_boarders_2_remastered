@@ -103,6 +103,9 @@ void *SoundOptions_DrawNames(DrawTable *ot, void *p, s16 sel);
 void *SoundOptions_DrawValues(DrawTable *ot, void *p, s16 *value, s16 sel);
 void *NameEntry_Draw(DrawTable *ot, void *p, u8 *name, s16 pos);
 void *MainMenu_DrawText(DrawTable *ot, void *p, char *text, u16 x, u16 y);
+#ifdef PORT
+char *port_version_line(s32 n); /* port/version.c */
+#endif
 void *SaveCard_Update(DrawTable *ot, void *p, s16 *state);
 void *Title_DrawPressButton(DrawTable *ot, void *p);
 s32 CourseRecords_Browse(s32 closing, s32 course, s32 item, s32 *news);
@@ -463,6 +466,15 @@ s16 ovl_mode_sel_entry(GameState *state) {
             }
             g_NextPrim = MainMenu_DrawBar(ot, g_NextPrim, item, 0);
             g_NextPrim = MainMenu_DrawItems(ot, g_NextPrim, item);
+#ifdef PORT /* bottom left: the version, and that of the HD pictures */
+            for (i = 0; i < 2; i++) {
+                char *line = port_version_line(i);
+
+                if (line != NULL) {
+                    g_NextPrim = MainMenu_DrawText(ot, g_NextPrim, line, 6, port_version_line(1) == NULL ? 0xE2 : 0xD6 + i * 0xC);
+                }
+            }
+#endif
             MainMenu_EndFrame(ot);
             if (card < 0) {
                 how = 1;

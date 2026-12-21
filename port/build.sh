@@ -159,9 +159,10 @@ for f in $(ls build/recomp/*.c | grep -v '/bdedit_') port/*.c $game_srcs; do
         *) o=$O/obj/$(basename "${f%.c}").o; u="" ;;
     esac
     objs="$objs $o"
-    if changed "$o"; then
+    if changed "$o" || { [ "$f" = port/version.c ] && [ VERSION -nt "$o" ]; }; then
         case $f in
             src/game.c|src/ovl/*) flags="$GAMEFLAGS $GAMEWARN -include $G/${u}_rename.h" ;;
+            port/version.c) flags="$CFLAGS -DAPP_VERSION=$(tr -d ' \r\n' < VERSION)" ;;
             port/*) flags=$CFLAGS ;;
             $G/*) flags="$CFLAGS -w"; [ -n "$GCC" ] || flags="$flags -Oz" ;; # generated; with clang the program gets too large else
             *) flags="$GENFLAGS -g0" ;;
