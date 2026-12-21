@@ -723,6 +723,9 @@ extern void Speaker_Say();
 extern void Trick_KeepLast();
 extern void Park_MoveTrail();
 s32 Park_ChooseModel(void);
+#ifdef PORT
+void port_tracks_move(s32 y, s32 z); /* port/tracks.c */
+#endif
 
 #ifdef NON_MATCHING
 /* The rider has come into the third part: take the first away, put a new one at the
@@ -764,6 +767,9 @@ void Park_MoveOn(Rider *r) {
             (&r->now)[i].pos[1] -= 0x4CD2;
             (&r->now)[i].pos[2] += 0x83D4;
         }
+#ifdef PORT
+        port_tracks_move(-0x4CD2, 0x83D4);
+#endif
         Park_MoveTrail(r->camera, -1);
     }
     Park_PlaceParts();

@@ -298,6 +298,37 @@ static void _menu_upload(RECT *r, u16 *want, u16 *now) {
     }
 }
 
+/* PC: the paint on the wall: brush strokes under the words, and white paint and snow for the title that is chosen. Two
+   texture pages (menu_paint.h) where the menu's pictures leave room, their colours under the first one */
+#include "../port/menu_paint.h"
+#define PAINT_X 0x300
+#define PAINT_Y 0x100
+#define PAINT_W 128 /* 16 bit words: two pages */
+#define PAINT_H 192
+void *port_kicker_room(s32 bytes); /* port/kickers.c: memory, zeros, never given back */
+
+static void _menu_paint(void) {
+    static u16 *want, *now;
+    RECT r;
+    u32 i;
+    s32 k, at = 0;
+
+    if (!want) {
+        want = port_kicker_room(PAINT_W * PAINT_H * 2);
+        now = port_kicker_room(PAINT_W * PAINT_H * 2);
+        for (i = 0; i < sizeof(menu_paint_runs) / 2; i++) {
+            for (k = menu_paint_runs[i] & 0xFFF; k >= 0; k--, at++) {
+                want[at / 4] |= (menu_paint_runs[i] >> 12) << (at % 4 * 4);
+            }
+        }
+        for (i = 0; i < 16; i++) {
+            want[(PAINT_H - 1) * PAINT_W + i] = menu_paint_colours[i];
+        }
+    }
+    r.x = PAINT_X, r.y = PAINT_Y, r.w = PAINT_W, r.h = PAINT_H;
+    _menu_upload(&r, want, now);
+}
+
 static void _menu_words(void) {
     static u16 want[(MENU_WORDS * MENU_WORD_H + 1) * MENU_WORD_W / 4], now[(MENU_WORDS * MENU_WORD_H + 1) * MENU_WORD_W / 4]; /* + colours */
     static u16 want2[MENU_WORD_H * ENDLESS_W / 4], now2[MENU_WORD_H * ENDLESS_W / 4];
@@ -982,6 +1013,9 @@ void *MainMenu_DrawItems(DrawTable *ot, void *p, s16 state) {
     if (item < 6) {
         n = strlen(name[item]);
     }
+#ifdef PORT
+    _menu_paint();
+#endif
     p = MainMenu_DrawCompetition(ot, p, state);
     p = MainMenu_DrawBigAir(ot, p, state);
     p = MainMenu_DrawHalfPipe(ot, p, state);
@@ -1061,6 +1095,62 @@ static s32 _dark(s32 state) {
     return (state & 0xF) == 6 ? 0x13 : 0x3F;
 }
 
+#ifdef PORT
+/* PC: how bright: a title that is not chosen, a word beside it, a word of the chosen title, the "/" */
+#define MENU_DIM (g_OptionsOpen != 0 ? 0x13 : 0x58)
+#define MENU_DIM_WORD (g_OptionsOpen != 0 ? 0x13 : 0x55)
+#define MENU_DIM_CHOSEN 0x5C
+#define MENU_SLASH (g_OptionsOpen != 0 ? 0x18 : 0x68)
+
+typedef struct {
+    s16 page, u, v, w, h; /* in menu_paint.h */
+    s16 x, y;             /* on the screen; of the snow: when its title has grown */
+} MenuPaint;
+enum { PAINT_STROKE, PAINT_SPLASH, PAINT_SNOW };
+static const MenuPaint s_paint[4][3] = { /* by item: competition, big air, half pipe, free style */
+    {{0, 0, 76, 172, 56, -18, -119}, {0, 0, 132, 162, 46, -160, -110}, {1, 0, 84, 150, 22, -153, -114}},
+    {{0, 0, 0, 244, 27, -121, -38}, {1, 130, 42, 112, 36, -138, -43}, {1, 134, 106, 98, 22, -129, -48}},
+    {{0, 0, 50, 130, 26, -100, -15}, {1, 0, 42, 126, 36, -112, -19}, {1, 0, 128, 118, 22, -103, -24}},
+    {{0, 0, 27, 178, 23, -141, -62}, {1, 0, 0, 145, 36, -158, -69}, {1, 0, 106, 131, 22, -149, -74}},
+};
+static const MenuPaint s_slash = {0, 200, 28, 9, 14, 0, 0};
+#define GROWN 8 /* what a chosen title keeps of its jump; half of it in height, for the rows are close: not competition */
+
+static void *_paint(DrawTable *ot, void *p, const MenuPaint *m, s32 x, s32 y, s32 w, s32 h, s32 shade, s32 semi, s32 n) {
+    ModePic c;
+
+    c.deep = 0, c.abr = 0, c.px = PAINT_X + m->page * 0x40, c.py = PAINT_Y, c.cx = PAINT_X, c.cy = PAINT_Y + PAINT_H - 1;
+    c.u0 = m->u, c.v0 = m->v, c.u1 = m->u + m->w - 1, c.v1 = m->v + m->h - 1;
+    c.x0 = x, c.y0 = y, c.x1 = x + w, c.y1 = y + h;
+    return _pic(ot, p, &c, 0, 0, 0, shade, semi, n);
+}
+
+/* A title with its paint: the stroke always, the white paint and the snow when it is chosen. t its place when not
+   chosen; it grows to the left only if left is set, where words follow it. In list entry n when chosen. The wall is put into
+   entry 14 after this, so it is behind the paint there */
+static void *_title(DrawTable *ot, void *p, const ModePic *t, s32 item, s32 on, s32 grow, s32 left, s32 n) {
+    const MenuPaint *m = s_paint[item];
+    s32 x = left ? -grow : 0;
+    s32 up = item == 0 ? grow : grow / 2, up8 = item == 0 ? GROWN : GROWN / 2;
+    s32 x0, y0, w, h, w8, h8;
+    ModePic c = *t;
+
+    if (on) {
+        x0 = t->x0 + x - grow, y0 = t->y0 - up, w = t->x1 - t->x0 + 2 * grow, h = t->y1 - t->y0 + 2 * up;
+        w8 = t->x1 - t->x0 + 2 * GROWN, h8 = t->y1 - t->y0 + 2 * up8;
+        m += PAINT_SNOW; /* it lies on the letters: it grows with them. Before the title, so it is drawn after it */
+        p = _paint(ot, p, m, x0 + (m->x - (t->x0 - GROWN - (left ? GROWN : 0))) * w / w8, y0 + (m->y - (t->y0 - up8)) * h / h8,
+                   m->w * w / w8, m->h * h / h8, 0x7F, 0, n);
+        m += PAINT_SPLASH - PAINT_SNOW;
+        p = _paint(ot, p, m, m->x, m->y, m->w - 1, m->h - 1, 0x7F, 0, 14);
+    }
+    m = &s_paint[item][PAINT_STROKE];
+    c.y0 += grow - up, c.y1 -= grow - up;
+    p = _pic(ot, p, &c, x, 0, grow, on ? 0x7F : MENU_DIM, 0, on ? n : 13);
+    return _paint(ot, p, m, m->x, m->y, m->w - 1, m->h - 1, 0x7F, 1, 14);
+}
+#endif
+
 /* An item with two words: t its name and the words; the steps as above */
 static void *_word_item(DrawTable *ot, void *p, const ModePic *t, s32 item, s32 state, s16 *was, s16 *step, s16 *left,
                         s16 *right) {
@@ -1069,11 +1159,21 @@ static void *_word_item(DrawTable *ot, void *p, const ModePic *t, s32 item, s32 
     s32 i, bit, grow;
 
     grow = _jump_item(on, (*was & 0xF) == item, step);
+#ifdef PORT
+    p = _paint(ot, p, &s_slash, item == 3 ? -19 : -31, item == 3 ? -58 : -34, 8, 13, MENU_SLASH, 0, 13);
+    p = _title(ot, p, &t[0], item, on, grow, 1, item == 3 && *step != 6 ? 6 : 10);
+#else
     p = _pic(ot, p, &t[0], 0, 0, grow, on ? 0x7F : _dark(state), !on,
              !on ? 13 : item == 3 && *step != 6 ? 6 : 10);
+#endif
     for (i = 0; i < 2; i++) {
         bit = 0x10 << i;
         grow = _jump_word(*step, state, *was, bit, i == 0 ? left : right);
+#ifdef PORT /* closer together: they grow less */
+        p = _pic(ot, p, &t[1 + i], 0, 0, on ? grow / 2 : 0, !on ? MENU_DIM_WORD : state & bit ? 0x7F : MENU_DIM_CHOSEN, 0,
+                 !on ? 12 : !(state & 0xF0) ? 11 : state & bit ? front : 8);
+        continue;
+#endif
         if (on) {
             p = _pic(ot, p, &t[1 + i], 0, 0, grow, state & bit ? 0x7F : 0x3F, 0,
                      !(state & 0xF0) ? 11 : state & bit ? front : 8);
@@ -1090,15 +1190,14 @@ static void *_word_item(DrawTable *ot, void *p, const ModePic *t, s32 item, s32 
 #ifdef PORT
 /* PC: the competition with its two rows, TIME above and TRICK where NEW and LOAD were, each with the word before
    NEW and LOAD (t: the name, NEW, LOAD) */
-#define COMP_NEW 0x49  /* where NEW and LOAD begin, both 7/8 of their size */
-#define COMP_LOAD 0x70
-static const s8 s_comp_rows[3] = {-0x1C, -0xA, 8}; /* TIME, TRICK, CUPS */
+static const s8 s_comp_y[3] = {-114, -98, -83}; /* TIME, TRICK, CUPS */
+static const s16 s_comp_new[2][2] = {{50, 92}, {92, 138}}; /* NEW, LOAD: left and right */
 static void *_competition_rows(DrawTable *ot, void *p, const ModePic *t, s32 state) {
     s32 on = (state & 0xF) == 0;
     s32 open = on && (state & 0x30);
     s32 row = state & COMP_CUPS ? 2 : (state & COMP_TRICK) != 0;
     s32 was = g_CompetitionLast;
-    s32 i, n, bit, grow, lit, dy, wide;
+    s32 i, n, bit, grow, lit, wide;
     ModePic c;
 
     _menu_words();
@@ -1106,32 +1205,23 @@ static void *_competition_rows(DrawTable *ot, void *p, const ModePic *t, s32 sta
         was = (was & ~0xF0) | ((state & 0x30) ^ 0x30);
     }
     grow = _jump_item(on, (g_CompetitionLast & 0xF) == 0, &g_CompetitionStep);
-    p = _pic(ot, p, &t[0], 0, 0, grow, on ? 0x7F : _dark(state), !on, !on ? 13 : 10);
+    p = _title(ot, p, &t[0], 0, on, grow, 0, 10);
     for (n = 0; n < 4; n++) { /* TIME, TRICK, CUPS and beside it ENDLESS */
-        dy = s_comp_rows[n < 3 ? n : 2];
         wide = n < 3 ? MENU_WORD_W : ENDLESS_W;
         c.deep = 0, c.abr = 0, c.px = MENU_WORDS_X, c.py = MENU_WORDS_Y & 0x100, c.cx = MENU_WORDS_X, c.cy = MENU_WORDS_CLUT_Y;
         c.u0 = 0, c.u1 = wide - 1;
         c.v0 = n < 3 ? (MENU_WORDS_Y & 0xFF) + n * MENU_WORD_H : ENDLESS_Y & 0xFF, c.v1 = c.v0 + MENU_WORD_H - 1;
-        c.x0 = n < 3 ? 0x1E : 0x52, c.x1 = c.x0 + wide * 3 / 4, c.y0 = -0x58 + dy, c.y1 = c.y0 + MENU_WORD_H * 3 / 4; /* smaller */
+        c.x0 = n < 3 ? (n == 2 ? 2 : 4) : 50, c.x1 = c.x0 + wide * 7 / 10, c.y0 = s_comp_y[n < 3 ? n : 2], c.y1 = c.y0 + 16;
         lit = open && (n < 2 ? row == n : row == 2 && ((state & COMP_ENDLESS) == COMP_ENDLESS) == (n == 3));
-        if (on) {
-            p = _pic(ot, p, &c, 0, 0, 0, lit ? 0x7F : 0x3F, 0, !open ? 11 : lit ? 7 : 8);
-        } else {
-            p = _pic(ot, p, &c, 0, 0, 0, _dark(state), 1, 12);
-        }
+        p = _pic(ot, p, &c, 0, 0, lit ? 1 : 0, !on ? MENU_DIM_WORD : lit ? 0x7F : MENU_DIM_CHOSEN, 0, !on ? 12 : !open ? 11 : lit ? 7 : 8);
         for (i = 0; i < 2 && n < 2; i++) {
             bit = 0x10 << i;
             c = t[1 + i];
-            c.x0 = i ? COMP_LOAD : COMP_NEW, c.x1 = c.x0 + (t[1 + i].x1 - t[1 + i].x0) * 7 / 8;
-            c.y0 += dy + 1, c.y1 = c.y0 + (t[1 + i].y1 - t[1 + i].y0) * 7 / 8;
+            c.x0 = s_comp_new[i][0], c.x1 = s_comp_new[i][1];
+            c.y0 = s_comp_y[n] - 1 - i, c.y1 = c.y0 + 26 + i;
             grow = row == n ? _jump_word(g_CompetitionStep, state, was, bit, &g_CompetitionWordSteps[i]) : 0;
-            if (on) {
-                p = _pic(ot, p, &c, 0, 0, grow, lit && (state & bit) ? 0x7F : 0x3F, 0,
-                         !open ? 11 : lit && (state & bit) ? 7 : 8);
-            } else {
-                p = _pic(ot, p, &c, 0, 0, 0, _dark(state), 1, 12);
-            }
+            p = _pic(ot, p, &c, 0, 0, on ? grow * 3 / 8 : 0, !on ? MENU_DIM_WORD : lit && (state & bit) ? 0x7F : MENU_DIM_CHOSEN, 0,
+                     !on ? 12 : !open ? 11 : lit && (state & bit) ? 7 : 8);
         }
     }
     g_CompetitionLast = state;
@@ -1143,7 +1233,11 @@ static void *_competition_rows(DrawTable *ot, void *p, const ModePic *t, s32 sta
 /* Item 0, competition: from the start or from the memory card */
 void *MainMenu_DrawCompetition(DrawTable *ot, void *p, s16 state) {
     static const ModePic t[3] = {
+#ifdef PORT
+        {0, 0, 0x280, 0, 0x300, 0x1C1, 0, 0, 0x97, 0x17, -141, -98, -15, -80},
+#else
         {0, 0, 0x280, 0, 0x300, 0x1C1, 0, 0, 0x97, 0x17, -0x80, -0x60, 0x18, -0x48},
+#endif
         {0, 0, 0x200, 0x100, 0x310, 0x1C8, 0x70, 0xD0, 0xA7, 0xEF, 0x20, -0x5B, 0x58, -0x3B},
         {0, 0, 0x280, 0x100, 0x320, 0x1C8, 0x30, 0x70, 0x67, 0x8F, 0x51, -0x5B, 0x89, -0x3B},
     };
@@ -1162,9 +1256,21 @@ INCLUDE_ASM(OVL_ASM_DIR, MainMenu_DrawCompetition);
 /* Item 1, big air: one jump or the contest */
 void *MainMenu_DrawBigAir(DrawTable *ot, void *p, s16 state) {
     static const ModePic t[3] = {
+#ifdef PORT
+        {0, 0, 0x240, 0x100, 0x300, 0x1C2, 0, 0x60, 0x57, 0x77, -109, -36, -35, -16},
+#else
         {0, 0, 0x240, 0x100, 0x300, 0x1C2, 0, 0x60, 0x57, 0x77, -0x80, -0x24, -0x28, -0xC},
+#endif
+#ifdef PORT
+        {0, 0, 0x280, 0, 0x340, 0x1C8, 0xB8, 0x90, 0xFF, 0xA7, -21, -35, 39, -13},
+#else
         {0, 0, 0x280, 0, 0x340, 0x1C8, 0xB8, 0x90, 0xFF, 0xA7, -0xA, -0x1F, 0x3E, -7},
+#endif
+#ifdef PORT
+        {0, 0, 0x200, 0x100, 0x350, 0x1C8, 0xA8, 0xD0, 0xEF, 0xE7, 46, -36, 106, -13},
+#else
         {0, 0, 0x200, 0x100, 0x350, 0x1C8, 0xA8, 0xD0, 0xEF, 0xE7, 0x44, -0x1F, 0x8C, -7},
+#endif
     };
 
     return _word_item(ot, p, t, 1, state, &g_BigAirLast, &g_BigAirStep, &g_BigAirWordSteps[0], &g_BigAirWordSteps[1]);
@@ -1176,12 +1282,20 @@ INCLUDE_ASM(OVL_ASM_DIR, MainMenu_DrawBigAir);
 #ifdef NON_MATCHING
 /* Item 2, half pipe */
 void *MainMenu_DrawHalfPipe(DrawTable *ot, void *p, s16 state) {
+#ifdef PORT
+    static const ModePic t = {0, 0, 0x200, 0, 0x300, 0x1C4, 0, 0xB0, 0x6F, 0xC7, -91, -12, 3, 9};
+#else
     static const ModePic t = {0, 0, 0x200, 0, 0x300, 0x1C4, 0, 0xB0, 0x6F, 0xC7, -0x80, -6, -0x10, 0x12};
+#endif
     s32 on = state == 2;
     s32 grow = _jump_item(on, g_HalfPipeLast == 2, &g_HalfPipeStep);
 
     g_HalfPipeLast = state;
+#ifdef PORT
+    return _title(ot, p, &t, 2, on, grow, 0, 6);
+#else
     return _pic(ot, p, &t, 0, 0, grow, on ? 0x7F : _dark(state), !on, on ? 6 : 13);
+#endif
 }
 #else
 INCLUDE_ASM(OVL_ASM_DIR, MainMenu_DrawHalfPipe);
@@ -1191,9 +1305,21 @@ INCLUDE_ASM(OVL_ASM_DIR, MainMenu_DrawHalfPipe);
 /* Item 3, free style: one player or two */
 void *MainMenu_DrawFreeStyle(DrawTable *ot, void *p, s16 state) {
     static const ModePic t[3] = {
+#ifdef PORT
+        {0, 0, 0x200, 0x100, 0x300, 0x1C3, 0, 0, 0x7F, 0x17, -129, -62, -22, -42},
+#else
         {0, 0, 0x200, 0x100, 0x300, 0x1C3, 0, 0, 0x7F, 0x17, -0x80, -0x42, 0, -0x2A},
+#endif
+#ifdef PORT
+        {0, 0, 0x240, 0x100, 0x380, 0x1C8, 0xD0, 0x30, 0xE7, 0x41, -8, -58, 9, -45},
+#else
         {0, 0, 0x240, 0x100, 0x380, 0x1C8, 0xD0, 0x30, 0xE7, 0x41, 0x21, -0x3D, 0x39, -0x2B},
+#endif
+#ifdef PORT
+        {0, 0, 0x280, 0x100, 0x390, 0x1C8, 0, 0x70, 0x17, 0x81, 13, -58, 32, -45},
+#else
         {0, 0, 0x280, 0x100, 0x390, 0x1C8, 0, 0x70, 0x17, 0x81, 0x3B, -0x3D, 0x53, -0x2B},
+#endif
     };
 
     return _word_item(ot, p, t, 3, state, &g_FreeStyleLast, &g_FreeStyleSteps[0], &g_FreeStyleSteps[1], &g_FreeStyleRightStep);

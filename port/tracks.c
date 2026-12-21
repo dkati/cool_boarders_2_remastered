@@ -27,6 +27,21 @@ static struct {
 
 void port_tracks_clear(void) { memset(tracks, 0, sizeof tracks); }
 
+/* Big air master: its hill has no end, so the game puts the riders and the hill back up by one part (tm.c). The tracks go
+ * with them: else they lie on the snow ahead, once more every time */
+void port_tracks_move(s32 y, s32 z)
+{
+    for (int i = 0; i < WHO; i++) {
+        tracks[i].at[1] += (float)y, tracks[i].at[2] += (float)z;
+        for (unsigned k = 0; points[i] && k < tracks[i].n && k < POINTS; k++) {
+            Point *p = &points[i][k];
+            for (int s = 0; s < 2; s++)
+                p->side[s][1] += (float)y, p->side[s][2] += (float)z;
+            p->mid[1] += (float)y, p->mid[2] += (float)z;
+        }
+    }
+}
+
 /* Rider i in this moment: his place, the triangle of the snow under him and its piece's place, where the board points
  * (4096 = all round); on: he is on the snow (2 = lying in it) */
 void port_track_mark(s32 i, const s32 *pos, const s16 (*tri)[4], const s32 *piece, s32 yaw, s32 on)

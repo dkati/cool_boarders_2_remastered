@@ -2,6 +2,12 @@
 
 What is new in the game and the workshop, newest first.
 
+## The main menu's new look
+
+- **Paint on the wall:** a dark brush stroke behind every row, and a "/" between FREE STYLE, BIG AIR and their words. The titles stand like steps, with their words close to them.
+- **The title you are on** has snow on its letters and white paint behind it.
+- The paint is in the game itself. With HD textures it is finer: the files named "menu stroke", "menu splash", "menu snow" and "menu slash".
+
 ## Endless
 
 **COMPETITION**, **ENDLESS** (beside CUPS): one course after the other against one clock.
