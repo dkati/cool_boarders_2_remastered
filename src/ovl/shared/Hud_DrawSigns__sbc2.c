@@ -49,6 +49,9 @@ static void Hud_DrawContestList(DrawTable *w, s32 mine) {
         line[k + 2] = d >= 10 ? '0' + d / 10 % 10 : ' ';
         line[k + 1] = d >= 100 ? '0' + d / 100 % 10 : ' ';
         line[k] = d >= 1000 ? '0' + d / 1000 % 10 : ' ';
+        if (d >= 10000) { /* the longest name leaves one place before the number */
+            line[k - 1] = '0' + d / 10000 % 10;
+        }
         line[k + 4] = 0;
         if (n == mine) {
             Font_SetColor(g_TextFont, 0x20, 0xFF, 0x20);

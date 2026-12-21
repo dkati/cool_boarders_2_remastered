@@ -2076,7 +2076,7 @@ void *Champ_DrawRow(u32 *ot, void *p, s32 x, s32 y, s32 place, s32 rank, s32 who
 #ifdef PORT /* the trick contest: the points of the race in place of the time */
         if (g_Setup->trickContest != 0 && e->sum > 0) {
             _res_shade(rgb, g_ResultsColours[0], shade);
-            p = Number_DrawRight(ot, p, &g_ResultsDigits, 0x733E, x + 0x84 - 3 * g_ResultsDigits.w, y, e->points, 4, rgb);
+            p = Number_DrawRight(ot, p, &g_ResultsDigits, 0x733E, x + 0x84 - 4 * g_ResultsDigits.w, y, e->points, 5, rgb);
             _res_shade(rgb, g_ResultsColours[2], shade);
             p = Draw_SpriteRgb(ot, p, x + 0x85 + g_ResultsDigits.w, y, &g_ResultsPtMark, rgb, 0);
             p = Draw_TexturePage(ot, p, g_ResultsPtMark.tpage);

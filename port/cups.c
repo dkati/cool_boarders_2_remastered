@@ -89,7 +89,7 @@ s32 port_cup_total(s32 course, s32 tricks, s32 time, s32 falls)
     if (course < 0 || course >= COURSES)
         return 0;
     s32 total = tricks + 2500 + (goals[course] - time) / 20 + (falls ? -falls * 10 : 500);
-    return total < 0 ? 0 : total > 9999 ? 9999 : total;
+    return total < 0 ? 0 : total > 0x7FFF ? 0x7FFF : total; /* kept in 16 bits, as the tricks' points */
 }
 
 s32 port_cup_goal(s32 course) { return course >= 0 && course < COURSES ? goals[course] : 0; } /* the course's time, ms */
