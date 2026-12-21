@@ -39,7 +39,7 @@ help:
 	@echo "make game       only the game: cb2.exe"
 	@echo "make workshop   only the workshop: cb2workshop.exe"
 	@echo "make picker     only the course picker: cb2pick.exe"
-	@echo "make release    an internal release in release/: both programs, read-me, original_rom/ and textures/"
+	@echo "make release    the two zips of a release in release/: the game, and the HD textures"
 	@echo "make test       test without playing (needs the discs in original_rom/)"
 	@echo "make clean      delete what was built; the next build makes all of it again"
 	@echo ""

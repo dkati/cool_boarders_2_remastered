@@ -1,6 +1,8 @@
 Cool Boarders 2 for Windows, version VERSION
 
-The HD pictures are in the folder textures, but the game itself is not in here: you need your own copy of it.
+The game itself is not in here: you need your own copy of it.
+
+The HD pictures are a zip of their own, hd_textures. Unzip it here, so that the folder textures is next to cb2.exe.
 
 1. Put the disc image of the US version (the .cue and all .bin files, just as they are) into the folder original_rom.
    Most .iso files do not work: that format has no room for the music. Use .cue and .bin.

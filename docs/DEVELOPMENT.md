@@ -54,7 +54,7 @@ make
 | `make game` / `make workshop` | Only `cb2.exe` / only `cb2workshop.exe` |
 | `make test` | Test without playing (needs the discs in `original_rom/`) |
 | `make check` | Everything: both compilers, the PS1 files, all tests |
-| `make release` | An internal release in `release/`, with the HD pictures ([below](#internal-releases)) |
+| `make release` | The two zips of a release in `release/`: the game, and the HD pictures ([below](#internal-releases)) |
 | `make clean` | Delete what was built |
 | `make distclean` | `make clean`, plus the PS1 build and the split assembly |
 | `make ps1` | Build the PS1 files and compare them with the disc (WSL) |
@@ -71,7 +71,7 @@ make
 | `picker/` | `cb2pick.exe`: starts `cb2.exe --course N`, a free ride on that course (`port_picked_course` in port/platform.c) |
 | `tools/` | Build scripts, the recompiler (`tools/recomp/`), tests (`tools/port/`), the HD picture tool (`tools/hd/`), release scripts, decompilation helpers |
 | `asm/`, `assets/`, `build/` | Made by the build and by splat. Not in git |
-| `release/` | What `make release` makes, ready to play. Not in git |
+| `release/` | The zips that `make release` makes. Not in git |
 | `original_rom/`, `disc/` | Your disc images and their files. Never in git |
 | `textures/` | HD pictures made from your discs ([below](#hd-pictures)). Never in git |
 
@@ -322,25 +322,24 @@ Close both programs, then:
 make release
 ```
 
-It builds both programs, then makes the folder `release/` if it is not there and puts in it all the game needs to run:
+It builds both programs and leaves only this in `release/` (VERSION is the number in the file `VERSION`):
 
 | In `release/` | What it is |
 | --- | --- |
-| `cb2.exe`, `cb2workshop.exe` | The two programs, without what only a debugger reads (much smaller). The ones in the main folder stay |
-| `README.txt` | For players: how to put in the discs, the keys, where to report a crash (`tools/release_readme.txt`) |
-| `original_rom/` | Empty, with `put your discs here.txt`. Disc images are never copied in |
-| `textures/` | The HD pictures: the same as `textures/` without `textures/dump`, which the game never reads (about 430 MB) |
+| `CB2-Remaster-VERSION.zip` | `cb2.exe` and `cb2workshop.exe` (without what only a debugger reads), `README.txt` (from `tools/release_readme.txt`) and `original_rom/` with only a note in it. Disc images are never copied in |
+| `hd_textures VERSION.zip` | The folder `textures/` without `textures/dump`, which the game never reads (about 500 MB) |
+| `dkatis_test_files.zip` | Your own, never changed |
 
-- **Running it again** copies the new programs, and only the pictures that changed; a picture deleted from `textures/`
-  goes from `release/textures/` too.
-- **Anything else in `release/` is left alone:** saves, `cb2.ini`, discs you put in to try it.
-- **Not needed in it:** `saves/`, `boards/` and `clothes/`. The game and the workshop make them when they need them.
+- **Everything else in `release/` goes to the Recycle Bin**, zips of older versions too. This happens last, only when both
+  zips are made and tested. Keep nothing of yours there.
+- **Change `VERSION` first.** With the old number, the zips of that version are replaced by new ones.
+- **To try the script** without touching `release/`: `RELEASE_DIR=some/folder sh tools/release.sh`.
+- **Not in the zips:** `saves/`, `boards/` and `clothes/`. The game and the workshop make them when they need them.
 - **The version** in the read-me and on the main menu is the one in the file `VERSION`. It is written into
   `textures/version.txt` too, which is how the menu knows the version of the HD textures.
 - **It builds what is in your folder now**, committed or not.
 
-**To give it to someone:** zip `release/` without your discs, saves or `cb2.ini`, and send it through a file sharing
-service; it is too big for email. They unzip it anywhere, put their own disc image (the `.cue` and all `.bin` files)
+**To give it to someone:** send both zips. They unzip the game anywhere and the HD pictures into the same folder, put their own disc image (the `.cue` and all `.bin` files)
 into `original_rom/` and start `cb2.exe`. If the game crashes, `crash_log.txt` next to it says where.
 
 **Only for people you know, never on GitHub:** the HD pictures are made from the game's files, so they are not ours to
