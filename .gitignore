@@ -28,6 +28,7 @@ controller.txt
 /clothes/
 /cb2.exe
 /cb2workshop.exe
+/cb2pick.exe
 /*.log
 
 # make release

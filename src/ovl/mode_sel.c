@@ -1585,17 +1585,16 @@ INCLUDE_ASM(OVL_ASM_DIR, Options_Run);
 /* The pictures of the options */
 void *Options_Draw(DrawTable *ot, void *p, s16 sel) {
     p = Menu_DrawTitleOrMark(ot, p);
-#ifndef PORT
-    p = Options_DrawAutoSave(ot, p, sel);
-    p = Options_DrawSound(ot, p, sel);
-    p = Options_DrawBoardEditor(ot, p, sel);
-#endif
-    p = Options_DrawRecords(ot, p, sel);
 #ifdef PORT
+    p = _option_words(ot, p, "RANKING", 0x26, 0x74, sel == 2);
     p = _option_words(ot, p, "CHALLENGES", 0x26, 0x8C, sel == OPT_CHALLENGES);
     p = _option_words(ot, p, "EFFECTS", 0x26, 0xA4, sel == OPT_EFFECTS);
     p = _option_words(ot, p, "CLEAR MEMORY CARD", 0x26, 0xBC, sel == OPT_CLEAR);
 #else
+    p = Options_DrawAutoSave(ot, p, sel);
+    p = Options_DrawSound(ot, p, sel);
+    p = Options_DrawBoardEditor(ot, p, sel);
+    p = Options_DrawRecords(ot, p, sel);
     p = Menu_DrawTopPicture(ot, p, sel);
 #endif
     return p;
