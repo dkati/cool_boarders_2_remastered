@@ -41,7 +41,7 @@ help:
 	@echo "make picker     only the course picker: cb2pick.exe"
 	@echo "make release    the two zips of a release in release/: the game, and the HD textures"
 	@echo "make test       test without playing (needs the discs in original_rom/)"
-	@echo "make clean      delete what was built; the next build makes all of it again"
+	@echo "make clean      delete what was built, and all in release/ but its zips; the next build makes it again"
 	@echo ""
 	@echo "For work on the decompilation (docs/DEVELOPMENT.md):"
 	@echo "make ps1        build the PS1 files and compare them with the disc (WSL)"

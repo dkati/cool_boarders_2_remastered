@@ -15,7 +15,6 @@ D=${RELEASE_DIR:-release}
 W=build/release
 GAME="CB2-Remaster-$version.zip"
 PICTURES="hd_textures $version.zip"
-KEEP=dkatis_test_files.zip
 [ -n "$version" ] || { echo "the file VERSION is empty"; exit 1; }
 [ -d textures ] || { echo "no textures/: python tools/hd/make_hd.py makes the HD pictures"; exit 1; }
 
@@ -49,15 +48,6 @@ there=$(find textures -path textures/dump -prune -o -type f -print | wc -l)
 
 mv -f "$W/$GAME" "$W/$PICTURES" "$D/"
 rm -rf "$W"
-CB2_D=$(cygpath -w "$D") CB2_KEEP="$GAME|$PICTURES|$KEEP" powershell.exe -NoProfile -Command '
-    Add-Type -AssemblyName Microsoft.VisualBasic
-    $ErrorActionPreference = "Stop"
-    $keep = $env:CB2_KEEP.Split("|")
-    foreach ($i in Get-ChildItem -LiteralPath $env:CB2_D -Force) {
-        if ($keep -contains $i.Name) { continue }
-        if ($i.PSIsContainer) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($i.FullName, "OnlyErrorDialogs", "SendToRecycleBin") }
-        else { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($i.FullName, "OnlyErrorDialogs", "SendToRecycleBin") }
-        "to the Recycle Bin: " + $i.Name
-    }' || { echo "the zips are ready, but $D/ could not be cleaned: is something in it open?"; exit 1; }
+sh tools/clean_release.sh "$D" "$GAME" "$PICTURES" || { echo "but the zips are ready"; exit 1; }
 echo "$D/ is ready, version $version:"
 du -h "$D"/*

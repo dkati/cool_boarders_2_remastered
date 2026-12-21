@@ -55,7 +55,7 @@ make
 | `make test` | Test without playing (needs the discs in `original_rom/`) |
 | `make check` | Everything: both compilers, the PS1 files, all tests |
 | `make release` | The two zips of a release in `release/`: the game, and the HD pictures ([below](#internal-releases)) |
-| `make clean` | Delete what was built |
+| `make clean` | Delete what was built. In `release/` only the zips of `make release` (any version) and `dkatis_test_files.zip` stay; the rest goes to the Recycle Bin |
 | `make distclean` | `make clean`, plus the PS1 build and the split assembly |
 | `make ps1` | Build the PS1 files and compare them with the disc (WSL) |
 
