@@ -82,10 +82,11 @@ int opt_weather[10], opt_time[10];                          /* weather.c: for ea
 int skip_loading = 1;                                       /* cdrom.c: 1 = do not wait for the drive */
 int opt_music_volume = 15, opt_voice_volume = 15, opt_effect_volume = 15; /* player_name.c: 5 percent each, so 75 % */
 int opt_check_updates = 1;                                  /* update.c: look for a newer release when the game starts */
-static int skip_intro = 1, skip_uep_systems = 1, skip_sony_presents = 1, unlock_all, unlock_gold, trick_names, extra_clothes = 1;
+static int skip_intro = 1, skip_uep_systems = 1, skip_sony_presents = 1, unlock_all, unlock_gold, unlock_skeleton, trick_names, extra_clothes = 1;
 int port_extra_clothes(void) { return extra_clothes; }       /* for src/ovl/init.c and mode_sel.c */
 int port_trick_names(void) { return trick_names; }           /* for src/ovl/shared/Race_SetUp.c and Race_SetUp__sbc2.c */
 int port_unlock_all(void) { return unlock_all; }             /* for src/ovl/main_sel.c: all riders and boards */
+int port_unlock_skeleton(void) { return unlock_skeleton; }   /* the same: the skeleton suit of Boss, a prize of the big air */
 int port_unlock_gold(void) { return unlock_gold; }           /* the same: the gold clothes, the mirror trick contest's prize */
 int port_skip_intro(void) { return skip_intro; }             /* for src/ovl/mode_sel.c */
 int port_skip_uep_systems(void) { return skip_uep_systems; } /* for src/ovl/init.c */
@@ -125,6 +126,7 @@ Setting settings[] = {
     {"trick_names", &trick_names, yes_no, 0, 0},
     {"unlock_riders_and_boards", &unlock_all, yes_no, 0, 0},
     {"unlock_gold_clothes", &unlock_gold, yes_no, 0, 0},
+    {"unlock_skeleton_suit", &unlock_skeleton, yes_no, 0, 0},
     {"unlock_cup_prizes", &opt_unlock_cups, yes_no, 0, 0},
     {"unlock_course_boards", &opt_unlock_challenges, yes_no, 0, 0},
     {"units", &opt_metres, "miles,metres", 0, 0},

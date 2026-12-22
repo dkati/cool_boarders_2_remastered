@@ -136,7 +136,7 @@ static void _contest_words(void) {
    everybody; the player sees "Good" and the points, as at those jumps. After a fall what is left counts, as in the
    free ride: Trick_LosePoints has taken the last grab and two thirds of the spins and flips, and he sees "Uncool" */
 static void _contest_scored(Rider *r, u8 *t, s32 fell) {
-    s32 points = *(s32 *)(t + TRICK_TOTAL);
+    s32 points = *(s32 *)(t + TRICK_TOTAL); /* a Rodeo or Cork is in it (Trick_AddUp) */
     s32 air = t[TRICK_PORT_AIR];
     s32 p = r->now.piece;
     s32 grab = r->grabs[0][1] != 0 ? r->grabs[0][1] : r->grabs[0][0];
@@ -144,9 +144,6 @@ static void _contest_scored(Rider *r, u8 *t, s32 fell) {
     if (CONTEST_ON && r->airFrames >= 12 && p >= 0 && p < CONTEST_PIECES && !g_ContestJumps[p]) {
         g_ContestJumps[p] = 1;
         g_ContestJumpCount++;
-    }
-    if (air != 0) { /* a Rodeo or Cork: its points are not in the total, the results add them up (Trick_AddUp) */
-        points += port_air_points(air, *(s16 *)(t + TRICK_PORT_COUNT));
     }
     if (r == g_Riders[0]) {
         g_ContestShown = points;

@@ -7475,6 +7475,8 @@ game_packets:
     .set sbc1_c_g_RiderVoices, sbc1_vars+2208
     .globl sbc1_c_g_Riders
     .set sbc1_c_g_Riders, sbc1_at_80090A00
+    .globl sbc1_c_g_SaveNeeded
+    .set sbc1_c_g_SaveNeeded, main_vars+228628
     .globl sbc1_c_g_ScratchUsed
     .set sbc1_c_g_ScratchUsed, sbc1_vars+6328
     .globl sbc1_c_g_ScreenDarkness

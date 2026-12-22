@@ -2,6 +2,14 @@
 
 What is new in the game and the workshop, newest first.
 
+## Prizes
+
+- **Boss** is won in hard mode now, in the top three. Mirror mode no longer gives him. It still opens hard mode, and its trick contest still gives gold clothes.
+- **First place in hard mode** gives Jicchi, Nick and Kelly, and Boss too if you do not have him yet. The game shows the names of the riders you win.
+- **Skeleton suit for Boss:** get more than 2600 points for one jump in big air, also in the competition. Switch: workshop, **Settings**, **Gameplay**, **Unlock the skeleton suit**. In `cb2.ini`: `unlock_skeleton_suit`.
+- **Fixed:** a Rodeo or Cork that ended in a fall kept all its points. Now it gives none.
+- **Fixed:** in the trick contest a Rodeo or Cork counted twice.
+
 ## Progress
 
 - **Progress: xx%** at the bottom right of the main menu: how much of all there is to unlock you have won. [From 0% to 100%](100_PERCENT.md) lists it.

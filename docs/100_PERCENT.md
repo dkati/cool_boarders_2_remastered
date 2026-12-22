@@ -1,30 +1,34 @@
 # From 0% to 100%
 
-## Competition (14%)
+## Competition (13%)
 
 - Get through stage 3: courses 4 to 6, **+4%** (4%)
 - Get through stage 6: courses 7 to 9, **+4%** (8%)
-- Finish in the top three: course 10 and mirror mode, **+6%** (14%)
+- Finish in the top three: course 10 and mirror mode, **+5%** (13%)
 
-## Trick contest in mirror mode (15%)
+## Trick contest in mirror mode (9%)
 
 - COMPETITION, TRICK, NEW with R1 + X
-- Finish in the top three: hard mode, **+6%** (20%)
-- Finish first: Boss, **+5%** (25%)
-- Finish first: gold clothes, **+4%** (29%)
+- Finish in the top three: hard mode, **+5%** (18%)
+- Finish first: gold clothes, **+4%** (22%)
 
-## Competition in hard mode (10%)
+## Competition in hard mode (15%)
 
 - COMPETITION, TIME or TRICK, NEW with L1 + X
-- Finish first: Snowman, **+5%** (34%)
-- Finish first: Jicchi, Nick and Kelly, **+5%** (39%)
+- Finish in the top three: Boss, **+5%** (27%)
+- Finish first: Jicchi, Nick and Kelly, **+5%** (32%)
+- Finish first: Snowman, **+5%** (37%)
 
 ## Gray (5%)
 
-- One of these three, **+5%** (44%)
+- One of these three, **+5%** (42%)
   - ENDLESS: ten courses in one run
   - HALFPIPE: 37.6 points
   - BIG AIR, MASTER: level 21
+
+## Skeleton suit for Boss (2%)
+
+- BIG AIR, CONTEST: more than 2600 points for one jump, **+2%** (44%)
 
 ## Cups (20%)
 

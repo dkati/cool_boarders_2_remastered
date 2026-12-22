@@ -18,6 +18,9 @@ extern s32 BigAirRecords_Run();
 #define NAME_FILE g_BigAirNameEntryFile
 #endif
 
+#if defined(PORT) && defined(OVL_OMT)
+s32 g_SkeletonNow; /* won in this run: the menu after it says so (AfterRun_Menu2.c) */
+#endif
 #ifdef PORT
 void port_rival_mark(u8 *unused); /* port/rivals.c */
 #endif
@@ -42,6 +45,13 @@ s32 Run_EnterRecords(s32 who, s32 board, s32 kind, u32 v, u8 *name0, u8 *name1) 
     RecordEntry *e;
     s32 rank, i, j, live;
 
+#if defined(PORT) && !defined(OVL_HP) /* the skeleton suit for Boss */
+    g_SkeletonNow = v > SKELETON_POINTS && !(g_SetupBlock.ridersOpen & SKELETON_WON);
+    if (g_SkeletonNow) {
+        g_SetupBlock.ridersOpen |= SKELETON_WON;
+        g_SaveNeeded = 1;
+    }
+#endif
     names[0] = name0;
     names[1] = name1;
     rank = Records_FindPointsPlace(rec, v);

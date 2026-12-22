@@ -715,6 +715,7 @@
 #define g_RiderStarts sbc1_c_g_RiderStarts
 #define g_RiderVoices sbc1_c_g_RiderVoices
 #define g_Riders sbc1_c_g_Riders
+#define g_SaveNeeded sbc1_c_g_SaveNeeded
 #define g_ScratchUsed sbc1_c_g_ScratchUsed
 #define g_ScreenDarkness sbc1_c_g_ScreenDarkness
 #define g_ScreenHeight sbc1_c_g_ScreenHeight

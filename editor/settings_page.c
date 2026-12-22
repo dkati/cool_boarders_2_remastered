@@ -62,6 +62,8 @@ static const struct { const char *name; int group; const wchar_t *text, *choices
      L"Boss, Gray, Snowman, Jicchi, Nick, Kelly and the three special boards, without winning them first"},
     {"unlock_gold_clothes", GAME, L"Unlock the gold clothes", NULL,
      L"Gold clothes for every rider, without winning the trick contest in mirror mode first"},
+    {"unlock_skeleton_suit", GAME, L"Unlock the skeleton suit", NULL,
+     L"The skeleton suit of Boss, without more than 2600 points in big air first"},
     {"unlock_cup_prizes", GAME, L"Unlock the cups' prizes", NULL,
      L"Ice clothes, the neon board and colours for the snow spray and the tracks, without winning the four cups first"},
     {"unlock_course_boards", GAME, L"Unlock the courses' boards", NULL,

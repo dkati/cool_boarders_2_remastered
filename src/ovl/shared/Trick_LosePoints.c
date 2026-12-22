@@ -1,5 +1,6 @@
 #ifdef NON_MATCHING
-/* He fell: the last grab does not count, and spins and flips only a third */
+/* He fell: the last grab does not count, and spins and flips only a third. PC: a Rodeo or Cork not at all, as when he
+   lands it upside down */
 void Trick_LosePoints(ShTrick *s) {
     s->both = 0;
     s->spin /= 3;
@@ -16,6 +17,10 @@ void Trick_LosePoints(ShTrick *s) {
     s->grab1 = -1;
     s->grab2 = -1;
     s->made = 0;
+#ifdef PORT
+    s->pad9 = 0;
+    s->pad12 = 0;
+#endif
 }
 #else
 INCLUDE_ASM(OVL_ASM_DIR, Trick_LosePoints);

@@ -84,6 +84,9 @@ typedef struct {
 
 /* PC: a bit of ridersOpen. The trick contest won in mirror mode: every rider has gold clothes (port/own_clothes.c) */
 #define GOLD_WON 0x100
+/* The same: more than SKELETON_POINTS for a jump in big air. The skeleton suit for Boss */
+#define SKELETON_WON 0x200
+#define SKELETON_POINTS 2600
 
 /* Game setup block at g_SetupBlock */
 typedef struct {

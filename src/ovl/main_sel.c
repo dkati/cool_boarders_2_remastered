@@ -61,6 +61,7 @@ s32 port_own_boards_find(void);
 void port_own_clothes_find(s16 *sel);
 void port_own_clothes_gold(s32 won);
 int port_unlock_gold(void); /* port/settings.c */
+int port_unlock_skeleton(void);
 s32 port_own_clothes_of(s32 who, s32 kind); /* 0 jackets, 1 trousers */
 void port_own_clothes_show(s32 who, s32 jacket, s32 trousers);
 void port_own_clothes_menu(s16 k, s32 suit);
@@ -168,8 +169,10 @@ static void Rival_Choose(s32 player, s32 who) {
 /* Boss: two clothes, each a whole suit, but the trousers of the player's own go with both */
 #define IS_BOSS(who) ((who) == 4)
 #define WHOLE_BOSS(who) (IS_BOSS(who) && !ANY_OWN(who))
+/* the second is the skeleton, which must be won */
+#define HAS_SKELETON ((g_Setup->ridersOpen & SKELETON_WON) != 0 || port_unlock_skeleton())
 /* Gray and Snowman have no others; their numbers 0 to 2 are the same */
-#define HAS_CLOTHES(who) ((who) <= 4 || (who) >= 7 || ANY_OWN(who))
+#define HAS_CLOTHES(who) ((who) < 4 || (IS_BOSS(who) && HAS_SKELETON) || (who) >= 7 || ANY_OWN(who))
 
 /* Ordinary clothes for a player whose rider has no suits here. A rival has four jackets and trousers */
 static void Suit_Check(s32 player) {
@@ -183,7 +186,7 @@ static void Suit_Check(s32 player) {
         v[3] = 0;
     }
     if (IS_BOSS(who)) {
-        v[2] = v[2] >= 6 ? v[2] : v[2] == 1;
+        v[2] = v[2] >= 6 ? v[2] : v[2] == 1 && HAS_SKELETON;
         v[3] = v[3] >= 6 ? v[3] : 0;
         return;
     }
@@ -201,7 +204,7 @@ static void Suit_Check(s32 player) {
 /* The next jacket (kind 0) or trousers (1) after n, or the one before: the game's, the suits, then the player's own */
 static s32 Clothes_Step(s32 who, s32 kind, s32 n, s32 way) {
     s32 all = 6 + OWN_CLOTHES(who, kind);
-    s32 first = who >= 7 ? 4 : IS_BOSS(who) && kind == 0 ? 2 : who >= 4 ? 1 : 3;
+    s32 first = who >= 7 ? 4 : IS_BOSS(who) && kind == 0 && HAS_SKELETON ? 2 : who >= 4 ? 1 : 3;
 
     do {
         n += way;
@@ -1197,7 +1200,7 @@ static s32 _same_boarder(void) {
 #ifdef PORT
 static void _next_jacket(s16 *v, s32 who) {
     if (IS_BOSS(who)) {
-        *v = *v != 1;
+        *v = *v != 1 && HAS_SKELETON;
         return;
     }
     if (who >= 7) {

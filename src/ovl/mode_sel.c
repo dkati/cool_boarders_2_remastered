@@ -114,13 +114,14 @@ static s32 _progress(void) {
 
     sum += g_Setup->coursesOpen >= 6 ? 4 : 0;
     sum += g_Setup->coursesOpen >= 9 ? 4 : 0;
-    sum += g_Setup->mirrorWon != 0 ? 6 : 0; /* with the tenth course */
-    sum += g_Setup->hardWon != 0 ? 6 : 0;
+    sum += g_Setup->mirrorWon != 0 ? 5 : 0; /* with the tenth course */
+    sum += g_Setup->hardWon != 0 ? 5 : 0;
     sum += riders & 0x10 ? 5 : 0; /* Boss */
     sum += riders & 0x20 ? 5 : 0; /* Gray */
     sum += riders & 0x40 ? 5 : 0; /* Snowman */
     sum += riders & 0x80 ? 5 : 0; /* Jicchi, Nick and Kelly */
     sum += riders & GOLD_WON ? 4 : 0;
+    sum += riders & SKELETON_WON ? 2 : 0;
     for (i = 0; i < 3; i++) { /* the special boards */
         sum += (g_Setup->signBoards >> i & 1) * 2;
     }

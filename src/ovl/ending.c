@@ -726,6 +726,10 @@ extern char g_EndTextSaved[];      /* "Save Successful!" */
 #ifdef PORT /* prize 4: the trick contest won in mirror mode (GOLD_WON) */
 static char s_TextGold[] = "YOU WON GOLD CLOTHES";
 static char s_TextGoldAll[] = "FOR EVERY RIDER";
+/* prize 5: riders, the bits of ridersOpen that are new */
+static s32 s_newRiders;
+static char s_TextRiders[] = "YOU WON";
+static char *const s_riderNames[4] = {"BOSS", "GRAY", "SNOWMAN", "JICCHI  NICK  KELLY"}; /* bits 0x10 to 0x80 */
 #endif
 static void _prize(DrawTable *ot, s32 what, char *below) {
     u_long *org = (u_long *)&ot[GsGetActiveBuff()].org[1];
@@ -735,6 +739,17 @@ static void _prize(DrawTable *ot, s32 what, char *below) {
         g_NextPrim = SmallText_Draw(org, g_NextPrim, g_TextNiceShredding, 0x3C, 0x60);
         g_NextPrim = SmallText_Draw(org, g_NextPrim, s_TextGold, 0x50, 0x78);
         g_NextPrim = SmallText_Draw(org, g_NextPrim, s_TextGoldAll, 0x64, 0x88);
+    } else if (what == 5) {
+        s32 i, y = 0x78;
+
+        g_NextPrim = SmallText_Draw(org, g_NextPrim, g_TextNiceShredding, 0x3C, 0x50);
+        g_NextPrim = SmallText_Draw(org, g_NextPrim, s_TextRiders, 0x3C, 0x64);
+        for (i = 0; i < 4; i++) {
+            if (s_newRiders & 0x10 << i) {
+                g_NextPrim = SmallText_Draw(org, g_NextPrim, s_riderNames[i], 0x50, y);
+                y += 0x10;
+            }
+        }
     } else
 #endif
     if (what != 2) {
@@ -752,13 +767,14 @@ static void _prize(DrawTable *ot, s32 what, char *below) {
 
 #ifdef NON_MATCHING
 /* What the place has won: 0 (after mirror mode) hard mode, 1 mirror mode and all
-   courses, 2 nothing new to show, only to save; PC: 4 gold clothes */
+   courses, 2 nothing new to show, only to save; PC: 4 gold clothes, 5 riders */
 void End_ShowPrize(DrawTable *ot) {
     s32 what = 0;
     s32 i;
 #ifdef PORT /* the trick contest won in mirror mode: gold clothes for every rider (port/own_clothes.c) */
     s32 gold = g_Setup->place == 0 && g_Setup->mirrorMode != 0 && g_Setup->trickContest != 0 &&
                !(g_Setup->ridersOpen & GOLD_WON);
+    s32 had = g_Setup->ridersOpen;
 
     if (gold) {
         g_Setup->ridersOpen |= GOLD_WON;
@@ -767,7 +783,9 @@ void End_ShowPrize(DrawTable *ot) {
 
     if (g_Setup->place == 0) {
         if (g_Setup->mirrorMode != 0) {
+#ifndef PORT /* PC: Boss is won in hard mode, below */
             g_Setup->ridersOpen |= 0x10;
+#endif
         } else if (g_Setup->hardWon != 0 && !(g_Setup->ridersOpen & 0x40)) {
             g_Setup->ridersOpen |= 0x40;
             what = 3;
@@ -779,6 +797,12 @@ void End_ShowPrize(DrawTable *ot) {
         }
 #endif
     }
+#ifdef PORT /* hard mode, the first three places: Boss */
+    if (g_Setup->hardMode != 0 && g_Setup->place < 3) {
+        g_Setup->ridersOpen |= 0x10;
+    }
+    s_newRiders = g_Setup->ridersOpen & ~had & 0xF0;
+#endif
     if (g_Setup->place < 3) {
         if (g_Setup->mirrorMode != 0) {
             if (g_Setup->hardWon == 0) {
@@ -798,6 +822,9 @@ void End_ShowPrize(DrawTable *ot) {
         }
     }
 #ifdef PORT
+    if (s_newRiders != 0) { /* (mirror mode, the gold and the modes have no riders) */
+        what = 5;
+    }
     if (gold && what < 0) { /* only the gold: it is shown while it is saved */
         what = 4;
     } else if (gold) { /* first the gold, then the other prize */

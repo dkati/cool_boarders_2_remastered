@@ -30,6 +30,10 @@ extern void *HalfPipeRecords_DrawTable();
 extern void *Draw_Sprite();
 extern void *Draw_TexturePage();
 
+#if defined(PORT) && defined(OVL_OMT)
+extern s32 g_SkeletonNow; /* Run_EnterRecords__omt.c */
+#endif
+
 #ifdef NON_MATCHING
 /* The menu after a run in HP, OMT and TM, with its own draw loop: slides in
    over the ranking for 28 frames, then up/down move and X picks. Returns the
@@ -141,6 +145,12 @@ s32 AfterRun_Menu2(s32 rank, s32 v, u8 *name0, u8 *name1) {
                                fill);
 #else
         d->cur = AfterRun_Draw2(d->ot + 2, d->cur, dx, dy, state != 0 ? item : -1, rank, v, name0, name1);
+#endif
+#if defined(PORT) && defined(OVL_OMT)
+        if (state == 1 && g_SkeletonNow) {
+            d->cur = Draw_Text(d->ot + 2, d->cur, &font, 0x733E, 0x20, 0xC4, "YOU WON THE SKELETON", &rgb, 0);
+            d->cur = Draw_Text(d->ot + 2, d->cur, &font, 0x733E, 0x20, 0xD4, "SUIT FOR BOSS", &rgb, 0);
+        }
 #endif
         DrawSync(0);
         VSync(0);

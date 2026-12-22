@@ -27,6 +27,12 @@ s32 Run_Finished(Rider *r) {
     s32 len[2];
     s32 i;
 
+#ifdef PORT /* the skeleton suit for Boss, as in the big air of its own (Run_EnterRecords__omt.c) */
+    if (score > SKELETON_POINTS && !(g_SetupBlock.ridersOpen & SKELETON_WON)) {
+        g_SetupBlock.ridersOpen |= SKELETON_WON;
+        g_SaveNeeded = 1;
+    }
+#endif
     for (i = 0; i < 2; i++) {
         (&t->e[who].s[run].line1)[i * 0x22] = 0;
         len[i] = Trick_GetName(trick, name[i], i);
